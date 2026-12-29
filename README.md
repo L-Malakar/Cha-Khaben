@@ -1,0 +1,265 @@
+<p align="center">
+  <img src="docs/screenshots/hero.jpg" alt="Cha Khaben landing page: a steaming cup of tea with the headline “Every Sip, A Warm Embrace”" width="100%">
+</p>
+
+<h1 align="center">Cha Khaben — a cinematic landing page for tea rooms, cafés &amp; artisan brands</h1>
+
+<p align="center">
+  Hand-built with plain HTML, CSS and JavaScript. No framework, no build step, no paid plugins —
+  and it's <strong>for sale</strong> as a ready-to-launch website for your business.
+</p>
+
+<p align="center">
+  <a href="https://l-malakar.github.io/Cha-Khaben/"><img alt="Live demo" src="https://img.shields.io/badge/Live_demo-▶_Cha_Khaben-c8956c?style=flat-square&labelColor=2a1a0e"></a>
+  <a href="#-pricing--how-to-buy"><img alt="For sale" src="https://img.shields.io/badge/For_sale-single--site_licence-4c7a3d?style=flat-square&labelColor=faf8f5"></a>
+  <img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-8b5e3c?style=flat-square&labelColor=faf8f5">
+  <img alt="Made with HTML, CSS and JavaScript" src="https://img.shields.io/badge/HTML_·_CSS_·_JS-no_framework-2a1a0e?style=flat-square&labelColor=faf8f5">
+  <img alt="License: proprietary — buy a licence to use" src="https://img.shields.io/badge/licence-proprietary_·_buy_to_use-b3372c?style=flat-square&labelColor=faf8f5">
+</p>
+
+<p align="center">
+  <a href="https://l-malakar.github.io/Cha-Khaben/">▶ <strong>See it live</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#screenshots">Screenshots</a>
+  &nbsp;·&nbsp;
+  <a href="#-whats-inside">What's inside</a>
+  &nbsp;·&nbsp;
+  <a href="#-pricing--how-to-buy">Pricing &amp; how to buy</a>
+  &nbsp;·&nbsp;
+  <a href="docs/CUSTOMIZING.md">Buyer's guide</a>
+</p>
+
+---
+
+> **For developers and the curious:** the full source is published here so you can review
+> it before buying. It is not open source — **you need a licence to deploy it**
+> (see [LICENSE](LICENSE)). Want a site like this for your own business?
+> [Skip to pricing](#-pricing--how-to-buy).
+
+## Why this site sells
+
+Visitors decide in seconds whether a brand feels worth their time. Cha Khaben makes that
+first impression count:
+
+| What your visitor feels | How the site does it |
+| --- | --- |
+| *"This is a real, established brand."* | A film-style hero with a steaming cup, a serif wordmark and a restrained palette of cream, gold and warm brown. |
+| *"There's a story here."* | As they scroll, a 151-frame teapot-pour sequence plays frame by frame with five narrated captions — their scroll wheel becomes the play button. |
+| *"It's alive."* | The headline dissolves into smoke as they scroll, a hand-drawn tea cup invites them down, a glowing cursor leaves wisps of steam. |
+| *"It's easy to order."* | Every "Order" button opens an order dialog with the blend pre-selected. Fill in four fields, done. |
+| *"It works on my phone."* | A dedicated mobile layout with a menu sheet, 44 px touch targets and a motion budget that respects "Reduce motion". |
+
+And then there is the biscuit: click any empty spot on a desktop and a biscuit drops in. Click the biscuit.
+
+## Screenshots
+
+| Hero | Scroll story |
+| --- | --- |
+| ![Hero section](docs/screenshots/hero.jpg) | ![Scroll-driven story](docs/screenshots/story.jpg) |
+| **Collection** | **Order dialog** |
+| ![Blend cards](docs/screenshots/collection.jpg) | ![Order form dialog](docs/screenshots/order-dialog.jpg) |
+
+<p align="center">
+  <img src="docs/screenshots/mobile.jpg" alt="Mobile views: home screen, menu sheet and order form" width="100%">
+</p>
+<p align="center"><sub>On a phone: the home screen, the menu sheet and the order form.</sub></p>
+
+## ✨ What's inside
+
+**Experience**
+- Hero film with a poster fallback and a staggered, smoke-dissolve headline
+- Scroll-driven story: 151 frames packed into 10 sprite sheets (151 → 10 requests), five captions, a progress bar
+- Collection cards, a philosophy quote with stats, a full footer
+- Brewing guide, privacy policy, order and contact dialogs built on the native `<dialog>` element
+- Mobile menu sheet; real anchor links for Collection and Story
+- Playful extras: glowing cursor, steam trail and the biscuit easter egg (desktop only)
+
+**Sales-ready**
+- Order form with validation, inline error messages, a honeypot for bots and three delivery modes: a form service (e.g. Formspree), an email fallback that composes the order in the visitor's mail app, or a demo mode for testing
+- "Order" on a card pre-selects that blend
+- Contact form with the same pipeline
+
+**Fast & light**
+- **16 requests and ~620 KB** for the first load (the previous version needed 166 requests and 2.9 MB)
+- Fonts self-hosted (variable, latin subsets), icons inlined as SVG: **zero third-party requests**
+- Video loads only when the page is idle and pauses when off-screen or when the tab is hidden
+- Story sheets are fetched only when the section approaches; `Save-Data` users get them on demand
+
+**Accessible & respectful**
+- Skip link, visible focus states, focus trapping and restoration in dialogs, Escape to close
+- Reduced motion: no film, no cursor effects, instant reveals, the story steps through captions instead of scrubbing
+- Semantic landmarks, labelled regions, live regions for form feedback, 44 px minimum touch targets
+- Lighthouse mobile: **Accessibility 100 · Best Practices 100 · SEO 100 · Performance 94** (see [Measured results](#measured-results))
+
+**Findable & shareable**
+- Open Graph and Twitter/X cards with a designed 1200 × 630 share image
+- JSON-LD structured data (Organization, WebSite, WebPage), `sitemap.xml`, `robots.txt`
+- Themed `404.html`, a web-app manifest and a complete icon set (SVG, ICO, Apple touch, 192/512, maskable)
+
+**Honest engineering**
+- Readable, commented CSS and JavaScript with no build step — open the files and change them
+- ESLint, Stylelint and html-validate clean; **40 automated Playwright checks** on desktop and mobile profiles; CI workflow included
+
+## Who it's for
+
+Tea rooms, chai and coffee shops, bakeries and biscuit makers, artisan food and drink brands
+(honey, chocolate, spice blends, preserves), boutiques and studios with a product story — any
+small business that wants to look established online and take enquiries without a server.
+
+## 🛒 Pricing & how to buy
+
+The website is sold as a **licensed template**: you buy the right to use it, I hand over the
+source and you (or I) put your brand on it. Pricing depends on what you want:
+
+| Option | What you get |
+| --- | --- |
+| **Site licence** | The full source, the buyer's guide, and the right to deploy it for one business or project. You rebrand it yourself with the guide. |
+| **Licence + customisation** | I change the colours, fonts, copy, imagery, logo, forms and links for you and hand you a ready-to-deploy site. |
+| **Fully done for you** | Customised, connected to your email or form service, deployed to hosting and your own domain. |
+
+**Message me for current pricing and availability:** [Instagram @devxmalakar](https://www.instagram.com/devxmalakar/) or email `hello@chakhaben.example`.
+
+How it works:
+1. Send a message with your business, your domain (or "no domain yet") and what you'd like changed.
+2. You receive a quote and a written licence. Payment is invoiced before delivery.
+3. You receive the latest source package (`source_vX.Y.Z.zip`) plus the [buyer's guide](docs/CUSTOMIZING.md) and [deployment guide](docs/DEPLOYMENT.md).
+4. Launch — on GitHub Pages, Netlify, Vercel or any static host. Hosting can be free.
+
+Licences are for one site each. Multi-site, agency and resale terms are available on request.
+Redistribution and resale of the source are not permitted — see [LICENSE](LICENSE).
+
+## ✅ What buyers get
+
+- `source_vX.Y.Z.zip` — the complete site, ready to extract and upload
+- [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md) — rebranding in an afternoon: colours, fonts, text, images, forms, the story sequence
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — going live on GitHub Pages in five steps (plus other hosts)
+- A site that scores 100 on accessibility, best practices and SEO in Lighthouse out of the box
+
+## 🚀 Run it yourself
+
+No build step is required — it is a static site.
+
+```bash
+# Option 1: double-click index.html (works straight from disk)
+# Option 2: a tiny local server (recommended, mirrors real hosting)
+npx http-server . -p 8080 -c-1      # then open http://127.0.0.1:8080
+# Option 3: Python
+python3 -m http.server 8080
+```
+
+### Developer tooling (optional)
+
+```bash
+npm install          # linting and test tools only — nothing is bundled into the site
+npm run lint         # html-validate + stylelint + eslint
+npx playwright install chromium
+npm test             # 40 behaviour checks on desktop & mobile profiles
+npm run serve        # preview on http://127.0.0.1:8080
+npm run check        # lint + test, the same command CI runs
+```
+
+### Project structure
+
+```
+.
+├── index.html, 404.html      The pages (semantic, all copy lives here)
+├── css/style.css             Design tokens, layout, motion, breakpoints
+├── css/modals.css            Dialogs, forms, mobile menu
+├── js/config.js              ← the one file buyers edit (forms, effects, story)
+├── js/main.js                Hero video, scroll story, smoke fade, reveals
+├── js/effects.js             Cursor, steam trail, biscuit easter egg
+├── js/modals.js              Dialog plumbing, mobile menu, form handling
+├── assets/
+│   ├── frames/               10 sprite sheets (4 × 4 frames each)
+│   ├── fonts/                Playfair Display + Inter (variable, latin) + their OFL licences
+│   ├── icons/                favicon.svg → ico / apple-touch / 192 / 512 / maskable
+│   ├── images/               hero poster, share image, biscuit sheet, cup cut-out
+│   ├── video/hero.mp4        640 × 360 H.264, 8 s loop
+│   └── audio/crack.mp3       the biscuit's crunch
+├── manifest.webmanifest, robots.txt, sitemap.xml, .nojekyll
+├── docs/                     CUSTOMIZING.md, DEPLOYMENT.md, screenshots/
+└── tests/                    Playwright checks (site.spec.js, reduced-motion.spec.js)
+```
+
+### Customise
+
+Everything you need is in the [buyer's guide](docs/CUSTOMIZING.md). The short version:
+
+- **Text & links** → `index.html` (and the absolute URL list in the guide when you move domains)
+- **Colours, fonts, spacing** → the `:root` block at the top of `css/style.css`
+- **Forms & effects** → `js/config.js`
+- **Story video** → `assets/frames/` with the one-line ffmpeg recipe in the guide
+- **Name, email, socials** → search-and-replace list in the guide
+
+## Measured results
+
+Lighthouse 12 (mobile, simulated Slow 4G, same machine) — before and after the v0.1.0 rebuild:
+
+| | Previous version | v0.1.0 |
+| --- | --- | --- |
+| Performance | 66–74 | **94** |
+| Accessibility | 100 | **100** |
+| Best Practices | 100 | **100** |
+| SEO | 100 | **100** |
+| Requests for a load | 166 | **16** |
+| Transfer size | 2.9 MB | **620 KB** |
+| Largest Contentful Paint | 6.3 s | **2.9 s** |
+
+Numbers vary by device and network; the point is the direction and the headroom. See [CHANGELOG.md](CHANGELOG.md) for everything that changed.
+
+## Browser support
+
+Current and previous major versions of Chrome, Edge, Safari and Firefox. The site relies on
+CSS custom properties, `<dialog>`, WebP and variable fonts; older browsers still render the
+content (a fallback path opens dialogs without the `<dialog>` API). The script is classic
+(no modules) on purpose, so opening `index.html` from disk works too.
+
+## FAQ
+
+<details>
+<summary><strong>Can I change the content myself?</strong></summary>
+Yes. All text is in <code>index.html</code>, colours are a handful of variables at the top of <code>css/style.css</code>, and the buyer's guide walks through it. No build tools.
+</details>
+
+<details>
+<summary><strong>Do I need a server or a database?</strong></summary>
+No. It is a static site: upload it to GitHub Pages, Netlify, Vercel or any web host. Orders reach you through a form service or your email.
+</details>
+
+<details>
+<summary><strong>Will the order form actually reach me?</strong></summary>
+Out of the box it composes the order as an email in the visitor's mail app (fallback mode). Add a free Formspree endpoint in <code>js/config.js</code> and submissions are delivered to your inbox directly — the guide shows how in two minutes.
+</details>
+
+<details>
+<summary><strong>Does it work on phones?</strong></summary>
+Yes — there is a dedicated mobile layout, a menu sheet, large touch targets and a lighter motion budget. Try the live demo on your phone.
+</details>
+
+<details>
+<summary><strong>Can I use it for several businesses or resell it?</strong></summary>
+Not with a single-site licence. Multi-site and agency terms exist; resale of the source does not.
+</details>
+
+<details>
+<summary><strong>Can you host it and set everything up for me?</strong></summary>
+Yes — that is the "fully done for you" option. Ask for it in your message.
+</details>
+
+## Contributing, security & support
+
+Bug reports and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). For vulnerabilities
+please follow [SECURITY.md](SECURITY.md) instead of opening a public issue. Support channels are in [SUPPORT.md](SUPPORT.md). This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
+
+## License & credits
+
+The code, design and imagery are © 2025–2026 L-Malakar and are **sold under a proprietary licence** — see [LICENSE](LICENSE). Third-party components keep their own open licences: [Lucide](https://lucide.dev) icons (ISC), [Playfair Display](https://fonts.google.com/specimen/Playfair+Display) and [Inter](https://fonts.google.com/specimen/Inter) fonts (SIL OFL 1.1). Details in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+---
+
+<p align="center">
+  <a href="https://www.instagram.com/devxmalakar/">Instagram</a> ·
+  <a href="https://github.com/L-Malakar">GitHub</a> ·
+  <code>hello@chakhaben.example</code><br>
+  <sub>Want this site for your business? <a href="#-pricing--how-to-buy">Get in touch.</a></sub>
+</p>

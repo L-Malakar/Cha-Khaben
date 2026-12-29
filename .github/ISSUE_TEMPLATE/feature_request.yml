@@ -1,0 +1,57 @@
+name: Feature request
+description: Suggest an improvement to the site, docs or tooling
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Good suggestions are concrete. For paid customisation of your licensed copy,
+        message [@devxmalakar on Instagram](https://www.instagram.com/devxmalakar/).
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what stops you?
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: The solution you'd like
+      description: What should happen instead? Describe the behaviour, not the code.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Workarounds you tried, or other ways to solve the same problem.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Visitor experience (visuals, motion, layout)
+        - Forms & ordering
+        - Accessibility
+        - Performance
+        - SEO / sharing / PWA
+        - Docs (README, CUSTOMIZING, DEPLOYMENT)
+        - Tooling (lint, tests, CI)
+        - Other
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: This keeps the site dependency-free and build-free.
+          required: true
+        - label: I would be willing to prepare a pull request for this.
+          required: false
