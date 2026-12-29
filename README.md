@@ -68,7 +68,7 @@ And then there is the biscuit: click any empty spot on a desktop and a biscuit d
 
 **Experience**
 - Hero film with a poster fallback and a staggered, smoke-dissolve headline
-- Scroll-driven story: 151 frames packed into 10 sprite sheets (151 → 10 requests), five captions, a progress bar
+- Scroll-driven story: all 151 frames (one image per frame), five captions, a progress bar
 - Collection cards, a philosophy quote with stats, a full footer
 - Brewing guide, privacy policy, order and contact dialogs built on the native `<dialog>` element
 - Mobile menu sheet; real anchor links for Collection and Story
@@ -80,16 +80,16 @@ And then there is the biscuit: click any empty spot on a desktop and a biscuit d
 - Contact form with the same pipeline
 
 **Fast & light**
-- **16 requests and ~620 KB** for the first load (the previous version needed 166 requests and 2.9 MB)
+- **1.25 MB for the whole page** — hero film and all 151 story frames included (the previous version weighed 2.9 MB)
+- The first paint needs only ~620 KB; the film and the frames follow right after, ten at a time
 - Fonts self-hosted (variable, latin subsets), icons inlined as SVG: **zero third-party requests**
-- Video loads only when the page is idle and pauses when off-screen or when the tab is hidden
-- Story sheets are fetched only when the section approaches; `Save-Data` users get them on demand
+- The hero film pauses when it is off-screen or the tab is hidden; nothing is downloaded twice
 
 **Accessible & respectful**
 - Skip link, visible focus states, focus trapping and restoration in dialogs, Escape to close
-- Reduced motion: no film, no cursor effects, instant reveals, the story steps through captions instead of scrubbing
+- Reduced motion: no cursor effects, instant reveals and plain fades instead of blur and scale — the hero film and the scroll story are content and stay
 - Semantic landmarks, labelled regions, live regions for form feedback, 44 px minimum touch targets
-- Lighthouse mobile: **Accessibility 100 · Best Practices 100 · SEO 100 · Performance 94** (see [Measured results](#measured-results))
+- Lighthouse mobile: **Accessibility 100 · Best Practices 100 · SEO 100 · Performance 95** (see [Measured results](#measured-results))
 
 **Findable & shareable**
 - Open Graph and Twitter/X cards with a designed 1200 × 630 share image
@@ -170,7 +170,7 @@ npm run check        # lint + test, the same command CI runs
 ├── js/effects.js             Cursor, steam trail, biscuit easter egg
 ├── js/modals.js              Dialog plumbing, mobile menu, form handling
 ├── assets/
-│   ├── frames/               10 sprite sheets (4 × 4 frames each)
+│   ├── frames/               The 151 story frames (ezgif-frame-010.jpg … -160.jpg)
 │   ├── fonts/                Playfair Display + Inter (variable, latin) + their OFL licences
 │   ├── icons/                favicon.svg → ico / apple-touch / 192 / 512 / maskable
 │   ├── images/               hero poster, share image, biscuit sheet, cup cut-out
@@ -197,13 +197,14 @@ Lighthouse 12 (mobile, simulated Slow 4G, same machine) — before and after the
 
 | | Previous version | v0.1.0 |
 | --- | --- | --- |
-| Performance | 66–74 | **94** |
+| Performance | 66–74 | **95** |
 | Accessibility | 100 | **100** |
 | Best Practices | 100 | **100** |
 | SEO | 100 | **100** |
-| Requests for a load | 166 | **16** |
-| Transfer size | 2.9 MB | **620 KB** |
+| Weight of the whole page | 2.9 MB | **1.25 MB** |
+| Hero poster image | 1.46 MB | **54 KB** |
 | Largest Contentful Paint | 6.3 s | **2.9 s** |
+| Total blocking time | 0 ms | **0 ms** |
 
 Numbers vary by device and network; the point is the direction and the headroom. See [CHANGELOG.md](CHANGELOG.md) for everything that changed.
 
