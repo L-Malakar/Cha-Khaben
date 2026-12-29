@@ -4,6 +4,7 @@
    1. Dialog plumbing: open, close, backdrop click, scroll lock
    2. Mobile menu
    3. Forms: validation + delivery (form service / email / demo)
+   4. Section links inside dialogs (close first, then scroll)
 
    Markup contract
      data-open-dialog="<dialog id>"   on any button / link that opens a dialog
@@ -135,6 +136,19 @@
          has already been closed by openDialog(). */
     });
 
+    /* Section links inside a dialog (the brewing guide's "Start a 4:30 timer"):
+       close the dialog, then let the page scroll to the target. */
+    document.querySelectorAll('dialog.modal a[href^="#"]').forEach(function (link) {
+      if (link.closest('#menuDialog')) return;          /* handled by initMenu() */
+      link.addEventListener('click', function (e) {
+        const target = document.querySelector(link.getAttribute('href'));
+        if (!target) return;
+        e.preventDefault();
+        closeDialog(link.closest('dialog'), true);
+        target.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
+      });
+    });
+
     /* Fallback for browsers without showModal(): Escape + a simple backdrop. */
     if (!nativeDialogs) {
       document.addEventListener('keydown', function (e) {
@@ -230,6 +244,14 @@
     ];
   }
 
+  function plainTextFor(kind, data) {
+    if (kind === 'order') {
+      return ['Order for Cha Khaben:', `Blend: ${data.blend}`, `Quantity: ${data.quantity} tin(s)`,
+        `Name: ${data.name}`, `Email: ${data.email}`, `Notes: ${data.notes || '—'}`].join('\n');
+    }
+    return [`Name: ${data.name}`, `Email: ${data.email}`, '', data.message].join('\n');
+  }
+
   function mailtoFor(kind, data) {
     const address = FORMS[kind].email;
     let subject, body;
@@ -266,28 +288,50 @@
     }).finally(function () { window.clearTimeout(timer); });
   }
 
+  /* The text "Copy" puts on the clipboard, and the button labels. */
+  let copyText = '';
+  const copyLabels = { order: 'Copy the details', contact: 'Copy the message' };
+
+  /* Shows the success panel. In email mode the mail app is never opened
+     automatically: that pops up a system prompt (Firefox even blocks the page
+     until it is dismissed). The visitor gets a button, plus one to copy. */
   function showSuccess(form, kind, result, data) {
     const success = byId(`${kind}Success`);
     const summary = byId(`${kind}Summary`);
     const title = byId(`${kind}SuccessTitle`);
+    const mailLink = byId(`${kind}MailLink`);
+    const copyButton = byId(`${kind}CopyBtn`);
     if (!success) return;
 
     const what = kind === 'order' ? `${data.quantity} × ${data.blend}` : 'your message';
     const line = `Thanks ${data.name} — ${what} from ${data.email}.`;
+    const emailMode = result.ok && result.mode === 'email';
 
     if (result.ok && result.mode === 'endpoint') {
       if (title) title.textContent = kind === 'order' ? 'Order received!' : 'Message sent!';
       if (summary) summary.textContent = `${line} We'll reply to confirm.`;
-    } else if (result.ok && result.mode === 'email') {
+    } else if (emailMode) {
       if (title) title.textContent = kind === 'order' ? 'Your order is ready to send' : 'Your message is ready to send';
-      if (summary) {summary.textContent = `${line} Your email app should have opened with the details — press send and we'll take it from here.` +
-        ` If it didn't open, write to ${FORMS[kind].email}.`;}
+      if (summary) {
+        summary.textContent = `${line} Press the button below to open it in your email app — press send there, and we'll take it from here.` +
+          ` If that doesn't work, write to ${FORMS[kind].email}.`;
+      }
     } else if (result.ok) {
       if (title) title.textContent = kind === 'order' ? 'Order noted! (demo)' : 'Message noted! (demo)';
       if (summary) summary.textContent = `${line} This form is not connected yet, so nothing was sent — connect it in js/config.js to receive real ${kind === 'order' ? 'orders.' : 'messages.'}`;
     } else {
       if (title) title.textContent = 'Something went wrong';
       if (summary) summary.textContent = result.error;
+    }
+
+    if (mailLink) {
+      mailLink.hidden = !emailMode;
+      if (emailMode) mailLink.href = mailtoFor(kind, data);
+    }
+    if (copyButton) {
+      copyButton.hidden = !emailMode;
+      copyButton.textContent = copyLabels[kind] || 'Copy';
+      copyText = emailMode ? plainTextFor(kind, data) : '';
     }
 
     form.hidden = true;
@@ -299,6 +343,7 @@
     const form = byId(`${kind}Form`);
     const success = byId(`${kind}Success`);
     const again = byId(`${kind}AgainBtn`);
+    const copyButton = byId(`${kind}CopyBtn`);
     if (!form || !success) return;
 
     form.addEventListener('input', function (e) {
@@ -326,8 +371,6 @@
       if (honeypot) { showSuccess(form, kind, { ok: true, mode: 'demo' }, data); return; }
 
       const mode = FORMS[kind].endpoint ? 'endpoint' : (FORMS[kind].email ? 'email' : 'demo');
-      if (mode === 'email') window.location.href = mailtoFor(kind, data);
-
       if (mode === 'endpoint') {
         button.disabled = true;
         button.textContent = 'Sending…';
@@ -348,6 +391,23 @@
         showError(form, '');
         const first = form.querySelector('input, select');
         if (first) first.focus();
+      });
+    }
+
+    if (copyButton) {
+      copyButton.addEventListener('click', function () {
+        const label = copyLabels[kind] || 'Copy';
+        if (!copyText || !navigator.clipboard) {
+          copyButton.textContent = 'Please select the text above and copy it';
+          return;
+        }
+        navigator.clipboard.writeText(copyText).then(function () {
+          copyButton.textContent = 'Copied!';
+        }).catch(function () {
+          copyButton.textContent = 'Copying failed — please select the text above';
+        }).finally(function () {
+          window.setTimeout(function () { copyButton.textContent = label; }, 2500);
+        });
       });
     }
   }
