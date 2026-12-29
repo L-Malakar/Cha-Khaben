@@ -1228,10 +1228,20 @@ button:focus-visible,
   transform: translateX(4px);
 }
 
-/* Philosophy + stats */
+/* Philosophy + stats. The section pins to the top of the viewport once it
+   arrives (like the hero at the top of the page) and the sections after it
+   simply scroll over it: the quote stays put while Pairings slides across. */
 .philosophy-section {
-  padding-top: 160px;
-  padding-bottom: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 18;                    /* above the story (15), under the sections that cover it (20) */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;             /* the small viewport: stable while a phone toolbar hides */
+  padding-top: 90px;
+  padding-bottom: 40px;
 }
 
 .philosophy {
@@ -1875,8 +1885,8 @@ body::-webkit-scrollbar-thumb:hover {
   }
 
   .philosophy-section {
-    padding-top: 130px;
-    padding-bottom: 40px;
+    padding-top: 80px;
+    padding-bottom: 32px;
   }
 
   .philosophy {
