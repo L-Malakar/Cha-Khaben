@@ -71,6 +71,12 @@ project.
   background tab.
 - **Questions section** built on native `<details>` (works without JavaScript), with
   matching `FAQPage` structured data.
+- Slide-in reveals on every section: cards, pairing biscuits, the Sampler banner,
+  the timer panel, the questions and the footer fade and glide in as they enter the
+  viewport, staggered per group. Without JavaScript, and with "Reduce motion",
+  everything is simply visible.
+- The founder quote pins to the viewport once it arrives (like the hero at the top
+  of the page) and stays put while the Pairings section slides over it.
 - Mobile menu sheet with Collection, Story, Pairings, Steep timer, Questions, Brewing
   guide, Contact and Order; a Pairings link in the desktop navigation.
 - A "Play the film" fallback button for the hero video (`#videoPlay`).
@@ -116,6 +122,9 @@ project.
 - Navigation links are real anchors (work without JavaScript); CTAs are links too.
 - All assets live under `assets/`; line endings normalised to LF.
 - Footer: current year set automatically, "Back to top" link added.
+- Copy: the visible text, titles, share descriptions and structured data carry no
+  em or en dashes any more (they read as machine-written); titles use a pipe and
+  time ranges use plain hyphens. A Playwright check keeps it that way.
 
 ### Removed
 
