@@ -14,9 +14,9 @@ test('no custom cursor and no biscuit easter egg', async ({ page }) => {
   await expect(page.locator('body')).not.toHaveClass(/use-custom-cursor/);
 });
 
-test('the hero video stays paused on its poster', async ({ page }) => {
-  await page.waitForTimeout(2200); // past the idle callback that would start playback
-  expect(await page.$eval('#heroVideo', (video) => video.paused)).toBe(true);
+test('the hero film still plays — it is content, not decoration', async ({ page }) => {
+  await page.waitForTimeout(1500);
+  expect(await page.$eval('#heroVideo', (video) => video.paused), 'video must autoplay for everyone').toBe(false);
 });
 
 test('revealed sections are visible immediately', async ({ page }) => {
