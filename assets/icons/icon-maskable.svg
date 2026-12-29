@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Cha Khaben mark: a steaming cup on a saucer, in the brand palette.
+       This file is the source for every raster icon (favicon.ico, apple-touch-icon, 192/512px). -->
+  <rect width="100" height="100" rx="0" fill="#2a1a0e"/>
+  <g fill="none" stroke="#c8956c" stroke-width="3.6" stroke-linecap="round">
+    <path d="M41.5 30.5c0-4.5 4.5-6 4.5-10.5"/>
+    <path d="M53 30.5c0-5.5 5-7 5-12"/>
+  </g>
+  <path d="M24 40h46v15.5a23 23 0 0 1-46 0z" fill="#f5e6d3"/>
+  <path d="M26.5 43h41v4.5h-41z" fill="#8b5e3c"/>
+  <path d="M70 45h4.5a8.5 8.5 0 0 1 0 17h-5.5" fill="none" stroke="#f5e6d3" stroke-width="5" stroke-linecap="round"/>
+  <path d="M20 86h60" fill="none" stroke="#c8956c" stroke-width="5" stroke-linecap="round"/>
+</svg>
