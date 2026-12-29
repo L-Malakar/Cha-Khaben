@@ -77,7 +77,7 @@
     });
     stage.classList.remove('is-ready');
     render();
-    setStatus(`Ready — ${name} steeps for ${format(seconds)}.`);
+    setStatus(`Ready! ${name} steeps for ${format(seconds)}.`);
   }
 
   /* --- sound ------------------------------------------------------------- */
@@ -115,7 +115,7 @@
     remaining = 0;
     render();
     stage.classList.add('is-ready');
-    setStatus(`Your ${blend} is ready — enjoy it while it's hot.`);
+    setStatus(`Your ${blend} is ready. Enjoy it while it's hot.`);
     chime();
   }
 
@@ -127,7 +127,7 @@
 
   function pause() {
     stopTicking();
-    setStatus(`Paused at ${format(remaining)} — press start to carry on.`);
+    setStatus(`Paused at ${format(remaining)}. Press start to carry on.`);
   }
 
   function start() {
@@ -140,7 +140,7 @@
     startBtn.textContent = 'Pause';
     stage.classList.remove('is-ready');
     stage.classList.add('is-brewing');
-    setStatus(`Steeping ${blend} — ${format(remaining)} to go.`);
+    setStatus(`Steeping ${blend}, ${format(remaining)} to go.`);
   }
 
   function reset() {
@@ -148,7 +148,7 @@
     remaining = total;
     stage.classList.remove('is-ready');
     render();
-    setStatus(`Ready — ${blend} steeps for ${format(total)}.`);
+    setStatus(`Ready! ${blend} steeps for ${format(total)}.`);
   }
 
   /* --- wiring ------------------------------------------------------------ */
