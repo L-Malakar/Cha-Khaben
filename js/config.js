@@ -26,16 +26,16 @@ window.CHA_KHABEN_CONFIG = {
     }
   },
 
-  /* Scroll-story sequence. These numbers describe the sprite sheets in
-     assets/frames/ (produced by scripts/build-assets.py from a video):
-     each sheet is a `cols` x `rows` grid of 640x360 frames.
-     scrollPerFrame – viewport-heights of scrolling per frame. */
+  /* Scroll-story sequence: the frame images in assets/frames/
+     (ezgif-frame-010.jpg … ezgif-frame-160.jpg), shown one after another as
+     the visitor scrolls. All of them are preloaded right after the page is up.
+     start / count   – number of the first frame and how many frames there are
+     scrollPerFrame  – viewport-heights of scrolling per frame (smaller = faster) */
   frames: {
-    path: 'assets/frames/pour-',
-    ext: 'webp',
+    path: 'assets/frames/ezgif-frame-',
+    ext: 'jpg',
+    start: 10,
     count: 151,
-    cols: 4,
-    rows: 4,
     scrollPerFrame: 0.05
   },
 
