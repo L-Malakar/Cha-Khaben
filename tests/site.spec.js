@@ -49,27 +49,48 @@ test.describe('hero & story motion', () => {
 
   test('the story advances frame by frame while scrolling', async ({ page }) => {
     await loadClean(page);
-    const cell = () => page.$eval('#frameCanvas', (el) => `${el.style.getPropertyValue('--col')},${el.style.getPropertyValue('--row')}`);
-    const first = await cell();
-    const frameTop = await page.$eval('#frameSection', (el) => el.getBoundingClientRect().top + window.scrollY);
-    const frameHeight = await page.$eval('#frameSection', (el) => el.getBoundingClientRect().height);
+    const frame = () => page.$eval('#frameImg', (el) => el.getAttribute('src'));
+    const first = await frame();
+    expect(first).toMatch(/ezgif-frame-010\.jpg$/);
 
-    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), frameTop + frameHeight * 0.5);
+    const top = await page.$eval('#frameSection', (el) => el.getBoundingClientRect().top + window.scrollY);
+    const height = await page.$eval('#frameSection', (el) => el.getBoundingClientRect().height);
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top + height * 0.5);
     await page.waitForTimeout(400);
-    expect(await cell(), 'cell should change').not.toBe(first);
+    expect(await frame(), 'frame should change').not.toBe(first);
+
     const progress = await page.$eval('#frameProgress', (el) => Number(el.value));
     expect(progress).toBeGreaterThanOrEqual(35);
     expect(progress).toBeLessThanOrEqual(65);
+    // the frame shown matches the progress shown (10 = first frame number)
+    const shown = Number((await frame()).match(/frame-(\d+)\.jpg$/)[1]);
+    expect(Math.abs(shown - (10 + Math.floor((progress / 100) * 151)))).toBeLessThanOrEqual(2);
     expect(await page.$eval('#frameTextTitle', (el) => el.textContent)).toMatch(/\S/);
+
+    // the very end of the story shows the very last image
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top + height * 0.96);
+    await page.waitForTimeout(400);
+    expect(await frame()).toMatch(/ezgif-frame-160\.jpg$/);
   });
 
-  test('sheet files referenced by the story all exist', async ({ page, request }) => {
+  test('all 151 story frames ship in the package and are fetched on load', async ({ page, request }) => {
     await loadClean(page);
     const frames = await page.evaluate(() => window.CHA_KHABEN_CONFIG.frames);
-    const sheets = Math.ceil(frames.count / (frames.cols * frames.rows));
-    for (let i = 1; i <= sheets; i++) {
-      const response = await request.get(`${frames.path}${String(i).padStart(2, '0')}.${frames.ext}`);
-      expect(response.status(), `sheet ${i}`).toBe(200);
+    const expected = Array.from({ length: frames.count }, (_, i) =>
+      `${frames.path + String(frames.start + i).padStart(3, '0')}.${frames.ext}`);
+    expect(expected.length).toBe(151);
+
+    // frame batches start on the window "load" event, ten at a time every 50 ms
+    await page.waitForLoadState('load');
+    await page.waitForTimeout(1200);
+    const fetched = new Set(await page.evaluate(() =>
+      performance.getEntriesByType('resource').map((entry) => entry.name.split('/').pop()),
+    ));
+    const missing = expected.filter((url) => !fetched.has(url.split('/').pop()));
+    expect(missing, 'every frame should be fetched up front').toEqual([]);
+
+    for (const url of [expected[0], expected[75], expected[150]]) {
+      expect((await request.get(url)).status(), url).toBe(200);
     }
   });
 });
@@ -192,7 +213,10 @@ test.describe('progressive enhancement', () => {
     await expect(page.locator('html')).toHaveClass(/\bno-js\b/);
     const opacity = await page.$eval('.blend-card', (card) => getComputedStyle(card).opacity);
     expect(opacity, 'reveal elements must not stay hidden').toBe('1');
-    await expect(page.locator('#frameCanvas')).toHaveCSS('background-image', /pour-01\.webp/);
+    // the first story image is plain markup, so it renders without a script
+    await expect(page.locator('#frameImg')).toHaveAttribute('src', /ezgif-frame-010\.jpg$/);
+    expect(await page.$eval('#frameImg', (img) => img.complete && img.naturalWidth)).toBe(640);
+    await expect(page.locator('#frameImg')).toHaveCSS('object-fit', 'cover');
     await context.close();
   });
 });
