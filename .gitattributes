@@ -40,5 +40,6 @@
 # Generated assets: hide from language statistics
 assets/frames/*.jpg   linguist-generated=true
 assets/icons/*.png   linguist-generated=true
+assets/images/biscuits/*.webp linguist-generated=true
 assets/icons/*.ico   linguist-generated=true
 package-lock.json    linguist-generated=true
