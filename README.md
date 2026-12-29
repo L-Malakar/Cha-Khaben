@@ -78,6 +78,8 @@ And then there is the biscuit: click or tap any empty spot — desktop or phone 
 **Experience**
 - Hero film with a poster fallback, a staggered smoke-dissolve headline — and a "Play the film" button if a browser refuses autoplay (iOS Low Power Mode, Safari with auto-play off)
 - Scroll-driven story: all 151 frames (one image per frame), five captions, a progress bar
+- Every section slides in smoothly as it enters the viewport, staggered per group
+- A founder quote pinned to the viewport, with the Pairings section sliding over it
 - Collection cards illustrated with stills from the film, with tasting-note chips
 - Biscuit pairings: nine biscuits matched to the three blends, each one a shortcut into the order form
 - Sampler banner over the cup photograph, with a gentle parallax drift
