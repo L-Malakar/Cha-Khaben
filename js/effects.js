@@ -1,13 +1,13 @@
 /* ==========================================================================
-   Cha Khaben — decorative extras (desktop pointer devices only)
+   Cha Khaben — decorative extras
    --------------------------------------------------------------------------
-   1. Glowing custom cursor
-   2. Steam trail behind the pointer
-   3. "Click a biscuit" easter egg
+   1. Glowing custom cursor (mouse and other fine pointers only)
+   2. Steam trail behind the pointer (also while a finger slides on touch)
+   3. "Tap a biscuit" easter egg (click or touch)
 
    These never block copy/paste, right-click or devtools. They are skipped for
-   touch devices, for visitors who ask for less motion, and when the tab is
-   hidden — and they can be switched off in js/config.js.
+   visitors who ask for less motion and when the tab is hidden — and they can
+   be switched off in js/config.js.
    ========================================================================== */
 (function () {
   'use strict';
@@ -25,9 +25,13 @@
   let cursorFrame = 0;
   let crackSound = null;
   let liveParticles = 0;
-  const MAX_PARTICLES = 60;
+  const MAX_PARTICLES = 60;          /* mouse */
+  const MAX_PARTICLES_TOUCH = 24;    /* phones have less headroom */
+  let particleLimit = MAX_PARTICLES;
   const MAX_BISCUITS = 10;
   let liveBiscuits = 0;
+  let activeFine = false;
+  let touching = false;
 
   function on(target, type, handler, options) {
     target.addEventListener(type, handler, Object.assign({ signal: controller.signal }, options));
@@ -93,7 +97,7 @@
   let lastSmokeX = -100, lastSmokeY = -100;
 
   function spawnSmoke(x, y) {
-    if (liveParticles >= MAX_PARTICLES) return;
+    if (liveParticles >= particleLimit) return;
     const p = document.createElement('div');
     p.className = 'smoke-trail';
     p.setAttribute('aria-hidden', 'true');
@@ -112,8 +116,17 @@
     window.setTimeout(function () { removeLater(p, 0); liveParticles--; }, duration * 1000 + 100);
   }
 
-  function initSmokeTrail() {
-    on(document, 'mousemove', function (e) {
+  function initSmokeTrail(fine) {
+    if (fine) particleLimit = MAX_PARTICLES;
+    else {
+      particleLimit = MAX_PARTICLES_TOUCH;
+      /* Touch pointers only report movement while the finger is on the screen. */
+      on(document, 'pointerdown', function (e) { if (e.pointerType === 'touch') touching = true; });
+      on(document, 'pointerup', function () { touching = false; });
+      on(document, 'pointercancel', function () { touching = false; });
+    }
+    on(document, fine ? 'mousemove' : 'pointermove', function (e) {
+      if (e.pointerType === 'touch' && !touching) return;
       const now = Date.now();
       const moved = Math.abs(e.clientX - lastSmokeX) + Math.abs(e.clientY - lastSmokeY) > 6;
       if (now - lastSmokeTime < 40 || !moved) return;   /* only while the pointer really moves */
@@ -288,7 +301,7 @@
   }
 
   function spawnBiscuit(e) {
-    /* Never over real controls, inside a dialog, or past a sane limit. */
+    /* Clicks and taps alike. Never over real controls, inside a dialog, or past a sane limit. */
     if (e.target.closest('button, a, input, select, textarea, label, dialog')) return;
     if (document.querySelector('dialog[open]') || liveBiscuits >= MAX_BISCUITS) return;
 
@@ -310,13 +323,16 @@
 
   /* Start / stop ---------------------------------------------------------- */
   function start() {
-    if (active || !finePointer.matches || reducedMotion.matches) return;
+    if (active || reducedMotion.matches) return;
+    const fine = finePointer.matches;
     active = true;
+    activeFine = fine;
     controller = new AbortController();
-    document.body.classList.add('use-custom-cursor');
 
-    if (EFFECTS.cursor) initCursor();
-    if (EFFECTS.cursor && EFFECTS.smokeTrail) initSmokeTrail();
+    /* The glowing cursor replaces the system one on mouse devices only. */
+    if (fine) document.body.classList.add('use-custom-cursor');
+    if (EFFECTS.cursor && fine) initCursor();
+    if (EFFECTS.smokeTrail) initSmokeTrail(fine);
     if (EFFECTS.biscuit) on(document, 'click', spawnBiscuit);
   }
 
@@ -329,12 +345,15 @@
     cursorFrame = 0;
     document.querySelectorAll('.custom-cursor, .custom-cursor-dot, .smoke-trail').forEach(function (el) { el.remove(); });
     liveParticles = 0;
+    touching = false;
   }
 
   /* Environment changed (tab hidden, pointer type switched, motion preference): follow it. */
   function sync() {
-    const allowed = !document.hidden && finePointer.matches && !reducedMotion.matches;
-    if (allowed) start(); else stop();
+    const allowed = !document.hidden && !reducedMotion.matches;
+    if (!allowed) { stop(); return; }
+    if (active && finePointer.matches !== activeFine) stop();   /* a mouse appeared or went away */
+    start();
   }
 
   start();
