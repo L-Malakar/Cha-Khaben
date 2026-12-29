@@ -16,7 +16,7 @@ Unzip `source_vX.Y.Z.zip` into an empty folder. The archive contains the files
 at its root (including dotfiles such as `.gitignore` and `.github/` — enable
 "show hidden files" in your file manager). Then either:
 
-**With Git on the command line** (one step for the ~80 files in the package):
+**With Git on the command line** (one step for the ~230 files in the package — the 151 story frames alone exceed the web uploader's 100-file limit):
 
 ```bash
 git init
@@ -28,9 +28,10 @@ git push -u origin main
 ```
 
 **Or on github.com:** create an empty repository, then "uploading an existing
-file" → drag the folder's contents. Upload in two batches if the browser
-complains, and make sure the dotfiles are included (or add `.nojekyll` by hand,
-see step 2).
+file" → drag the folder's contents. The web uploader accepts at most 100
+files per batch, so upload in three batches (for example: everything except
+`assets/frames/`, then the frames in two goes), and make sure the dotfiles are
+included (or add `.nojekyll` by hand, see step 2).
 
 ### 2. Make sure `.nojekyll` is present
 
