@@ -1,5 +1,0 @@
-# Cha Khaben — allow every crawler
-User-agent: *
-Allow: /
-
-Sitemap: https://l-malakar.github.io/Cha-Khaben/sitemap.xml
