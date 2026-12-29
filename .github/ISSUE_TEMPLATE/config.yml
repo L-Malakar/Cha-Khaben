@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Buy a licence / pricing question
+    url: https://www.instagram.com/devxmalakar/
+    about: The site is sold under a licence. Message me on Instagram for pricing and availability.
+  - name: Customization help
+    url: https://github.com/L-Malakar/Cha-Khaben/blob/main/docs/CUSTOMIZING.md
+    about: Colours, text, forms, domains and the story video are all covered in the buyer's guide.
+  - name: Security vulnerability
+    url: https://github.com/L-Malakar/Cha-Khaben/blob/main/SECURITY.md
+    about: Please do not open public issues for security problems — see SECURITY.md for how to report privately.
