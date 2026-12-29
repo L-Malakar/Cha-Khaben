@@ -1,54 +1,48 @@
 /* ==========================================================================
    Cha Khaben — core behaviour
    --------------------------------------------------------------------------
-   1. Environment (reduced motion, save-data, viewport)
-   2. Hero video (deferred autoplay, pauses when off-screen or hidden)
-   3. Scroll story (sprite-sheet frame sequence)
+   1. Environment (reduced-motion preference)
+   2. Hero video (plays for everyone; paused when off-screen or tab hidden)
+   3. Scroll story (151 individual frames, all preloaded, swapped as you scroll)
    4. Scroll-linked hero fade ("smoke") and parallax
-   5. Reveal-on-scroll, nav state, footer year
+   5. Reveal-on-scroll, steam, footer year
 
    The script never changes layout directly: it writes CSS custom properties
-   (--fade, --rise, --col, --view-w, …) and toggles a few classes. css/style.css
-   decides what those mean at each breakpoint. Classic script + defer so the
-   page also works when opened straight from disk (file://).
+   (--fade, --rise, --frame-zoom, --parallax, …) and toggles a few classes.
+   css/style.css decides what those mean at each breakpoint. Classic script +
+   defer so the page also works when opened straight from disk (file://).
+
+   The hero film and the scroll story are content, not decoration: they are
+   shown to every visitor. Only the decorative extras (js/effects.js) and the
+   hero's blur/scale effects follow the visitor's "reduced motion" setting.
    ========================================================================== */
 (function () {
   'use strict';
 
   const CONFIG = window.CHA_KHABEN_CONFIG || {};
   const FRAMES = Object.assign(
-    { path: 'assets/frames/pour-', ext: 'webp', count: 151, cols: 4, rows: 4, scrollPerFrame: 0.05 },
+    { path: 'assets/frames/ezgif-frame-', ext: 'jpg', start: 10, count: 151, scrollPerFrame: 0.05 },
     CONFIG.frames || {}
   );
 
   /* 1. Environment -------------------------------------------------------- */
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const saveData = !!(navigator.connection && navigator.connection.saveData);
 
   function byId(id) { return document.getElementById(id); }
   function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
-  function onIdle(callback) {
-    if ('requestIdleCallback' in window) window.requestIdleCallback(callback, { timeout: 2500 });
-    else window.setTimeout(callback, 1500);
-  }
   function reduced() { return reducedMotion.matches; }
 
   /* 2. Hero video --------------------------------------------------------- */
   const video = byId('heroVideo');
   let heroVisible = true;
-  let videoReady = false;
 
-  if (video) {
-    /* The clip is only requested once the page is idle, and only played when
-       the hero is actually on screen and motion is welcome. The poster covers
-       every other case. */
-    onIdle(function () { videoReady = true; syncVideo(); });
-    document.addEventListener('visibilitychange', syncVideo);
-  }
+  /* The film autoplays (muted) for every visitor. It is only paused while it
+     cannot be seen: scrolled out of view, or in a hidden tab. */
+  if (video) document.addEventListener('visibilitychange', syncVideo);
 
   function syncVideo() {
-    if (!video || !videoReady) return;
-    const shouldPlay = !reduced() && !saveData && !document.hidden && heroVisible;
+    if (!video) return;
+    const shouldPlay = !document.hidden && heroVisible;
     if (shouldPlay && video.paused) video.play().catch(function () { /* poster stays */ });
     else if (!shouldPlay && !video.paused) video.pause();
   }
@@ -56,7 +50,7 @@
   /* 3. Scroll story ------------------------------------------------------- */
   const section = byId('frameSection');
   const spacer = byId('frameSpacer');
-  const canvas = byId('frameCanvas');
+  const frameImg = byId('frameImg');
   const progressEl = byId('frameProgress');
   const storyLabel = byId('frameOverlayLabel');
   const storyOverlay = byId('frameTextOverlay');
@@ -64,63 +58,49 @@
   const storySubtitle = byId('frameTextSubtitle');
   const philosophy = byId('philosophySection');
 
-  const PER_SHEET = FRAMES.cols * FRAMES.rows;
-  const SHEET_COUNT = Math.ceil(FRAMES.count / PER_SHEET);
-
-  /* Captions, keyed by the last frame offset (0-based) they cover. */
+  /* Captions, keyed by the frame offset (0-based) where they give way to the next. */
   const CAPTIONS = [
-    { until: 30,  title: 'The Pour Begins',    text: 'Warm water meets leaves — the first moment of transformation.' },
-    { until: 60,  title: 'A Steady Flow',      text: 'Patience pours in. The aroma starts to unfold, leaf by leaf.' },
-    { until: 100, title: 'Steam Awakens',      text: 'Heat gives rise to vapor — the soul of tea begins to speak.' },
+    { until: 30, title: 'The Pour Begins', text: 'Warm water meets leaves — the first moment of transformation.' },
+    { until: 60, title: 'A Steady Flow', text: 'Patience pours in. The aroma starts to unfold, leaf by leaf.' },
+    { until: 100, title: 'Steam Awakens', text: 'Heat gives rise to vapor — the soul of tea begins to speak.' },
     { until: 140, title: 'The Ritual Deepens', text: 'Each pour is a meditation. Time slows. The world fades.' },
     { until: 151, title: 'A Moment of Stillness', text: 'The cup rests. The steam rises. Everything is exactly as it should be.' }
   ];
-
-  const sticky = section && section.querySelector('.frame-sticky');
   CAPTIONS[CAPTIONS.length - 1].until = FRAMES.count;
 
-  let currentSheet = -1;
   let currentOffset = 0;
   let currentCaption = 0;
   let captionTimer = 0;
   let hasAutoScrolled = false;
-  const sheets = [];   /* index -> HTMLImageElement, kept alive so the decoded bitmap stays cached */
+  const preloaded = [];   /* offset -> Image, kept alive so the decoded frame stays cached */
 
-  function pad(value) { return String(value).padStart(2, '0'); }
-  function sheetUrl(index) { return `${FRAMES.path + pad(index + 1)}.${FRAMES.ext}`; }
+  function frameUrl(offset) {
+    return `${FRAMES.path + String(FRAMES.start + offset).padStart(3, '0')}.${FRAMES.ext}`;
+  }
 
-  /* Fetches a sheet (from cache if it was already painted) and keeps a
-     reference alive so its decoded bitmap stays cached. */
-  function loadSheet(index) {
-    if (sheets[index]) return sheets[index];
+  function preloadFrame(offset) {
+    if (preloaded[offset]) return;
     const img = new Image();
     img.decoding = 'async';
-    img.src = sheetUrl(index);
-    sheets[index] = img;
-    return img;
+    img.src = frameUrl(offset);
+    preloaded[offset] = img;
   }
 
-  /* Decodes sheets one after another so the main thread is never hit with
-     several large images at once. */
-  function preloadSheets() {
-    return Array.from({ length: SHEET_COUNT }).reduce(function (chain, _, index) {
-      return chain.then(function () {
-        const img = loadSheet(index);
-        return img.decode ? img.decode().catch(function () {}) : Promise.resolve();
-      });
-    }, Promise.resolve());
-  }
-
-  function measureViewport() {
-    if (!sticky || !canvas) return;
-    canvas.style.setProperty('--view-w', `${sticky.clientWidth}px`);
-    canvas.style.setProperty('--view-h', `${sticky.clientHeight}px`);
+  /* Every frame is requested, ten at a time every 50 ms, so the whole
+     sequence is ready before the visitor reaches the story. A frame shown
+     before its batch is simply requested on the spot and cached. */
+  function preloadAllFrames() {
+    const BATCH = 10;
+    const STEP = 50;
+    for (let from = 0, batch = 0; from < FRAMES.count; from += BATCH, batch++) {
+      window.setTimeout(function (start) {
+        for (let i = start; i < Math.min(start + BATCH, FRAMES.count); i++) preloadFrame(i);
+      }, batch * STEP, from);
+    }
   }
 
   function storyLength() {
-    const vh = window.innerHeight;
-    if (reduced()) return CAPTIONS.length * vh * 0.5;      /* one short step per caption */
-    return FRAMES.count * Math.max(vh * FRAMES.scrollPerFrame, 40);
+    return FRAMES.count * Math.max(window.innerHeight * FRAMES.scrollPerFrame, 40);
   }
 
   function captionFor(offset) {
@@ -143,42 +123,22 @@
   }
 
   function setFrame(offset) {
-    const sheet = Math.floor(offset / PER_SHEET);
-    const cell = offset % PER_SHEET;
-    if (sheet !== currentSheet) {
-      const first = currentSheet === -1;
-      currentSheet = sheet;
-      canvas.style.backgroundImage = `url("${sheetUrl(sheet)}")`;
-      loadSheet(sheet);
-      /* One sheet ahead keeps the next swap instant, even on save-data.
-         (Not for the very first frame: that one is already being painted.) */
-      if (!first && sheet + 1 < SHEET_COUNT) loadSheet(sheet + 1);
-    }
-    canvas.style.setProperty('--col', cell % FRAMES.cols);
-    canvas.style.setProperty('--row', Math.floor(cell / FRAMES.cols));
+    preloadFrame(offset);
+    frameImg.src = frameUrl(offset);
     setCaption(captionFor(offset));
     currentOffset = offset;
   }
 
   function updateStory(sectionTop) {
-    if (!section || !canvas) return;
+    if (!section || !frameImg) return;
     const length = storyLength();
     const progress = clamp(-sectionTop / length, 0, 1);
     if (spacer && spacer.style.height !== `${length}px`) spacer.style.height = `${length}px`;
 
-    let offset;
-
-    if (reduced()) {
-      /* Discrete steps: one representative frame per caption, no zoom. */
-      const step = Math.min(CAPTIONS.length - 1, Math.floor(progress * CAPTIONS.length));
-      const from = step === 0 ? 0 : CAPTIONS[step - 1].until;
-      offset = Math.floor((from + CAPTIONS[step].until) / 2);
-    } else {
-      offset = Math.min(FRAMES.count - 1, Math.floor(progress * FRAMES.count));
-      canvas.style.setProperty('--frame-zoom', 1.06 - progress * 0.06);
-    }
-
+    const offset = Math.min(FRAMES.count - 1, Math.floor(progress * FRAMES.count));
     if (offset !== currentOffset) setFrame(offset);
+
+    frameImg.style.setProperty('--frame-zoom', 1.06 - progress * 0.06);
 
     if (progressEl) progressEl.value = Math.round(progress * 100);
 
@@ -197,28 +157,13 @@
     }
   }
 
+  /* Frame batches start as soon as the page has loaded, so the hero film and the
+     fonts get the bandwidth first and every frame is still in place long before
+     the visitor reaches the story. */
   function initStory() {
-    if (!section || !canvas) return;
-    if ('ResizeObserver' in window && sticky) new ResizeObserver(measureViewport).observe(sticky);
-    else window.addEventListener('resize', measureViewport);
-    /* Measure before writing any style, so no forced layout is needed. */
-    measureViewport();
-    canvas.style.setProperty('--cols', FRAMES.cols);
-    canvas.style.setProperty('--rows', FRAMES.rows);
-
-    /* The rest of the sequence is fetched only once the story comes near. */
-    if ('IntersectionObserver' in window) {
-      const near = new IntersectionObserver(function (entries) {
-        if (entries.some(function (entry) { return entry.isIntersecting; })) {
-          near.disconnect();
-          if (!saveData) preloadSheets();
-        }
-      }, { rootMargin: '150% 0px' });
-      near.observe(section);
-    } else if (!saveData) {
-      preloadSheets();
-    }
-    setFrame(0);
+    if (!section || !frameImg) return;
+    if (document.readyState === 'complete') preloadAllFrames();
+    else window.addEventListener('load', preloadAllFrames, { once: true });
   }
 
   /* 4. Scroll-linked hero ---------------------------------------------------- */
@@ -229,7 +174,8 @@
   const mainNav = byId('mainNav');
   const steamBox = byId('steamBox');
 
-  /* Dissolve a hero element: staggered by `offset`, eased, writing only vars. */
+  /* Dissolve a hero element: staggered by `offset`, eased, writing only vars.
+     With reduced motion only the plain opacity fade is applied. */
   function applySmoke(el, offset, progress) {
     const adjusted = clamp((progress - offset) / (1 - offset), 0, 1);
     const e = 1 - Math.pow(1 - adjusted, 2.5);
