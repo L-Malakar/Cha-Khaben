@@ -156,7 +156,7 @@
     </symbol>
   </svg>
 
-  <video class="hero-video" id="heroVideo" muted loop playsinline preload="none" poster="assets/images/hero-poster.jpg" aria-hidden="true">
+  <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/images/hero-poster.jpg" aria-hidden="true">
     <source src="assets/video/hero.mp4" type="video/mp4">
   </video>
   <div class="overlay-warm" aria-hidden="true"></div>
@@ -260,7 +260,8 @@
     <section class="frame-section" id="frameSection" aria-labelledby="story-heading">
       <h2 class="visually-hidden" id="story-heading">The brewing process, told as an animated story</h2>
       <div class="frame-sticky">
-        <div class="frame-canvas" id="frameCanvas" role="img" aria-label="Tea being poured from a teapot into a cup — the scene advances as you scroll"></div>
+        <!-- The story: one image per frame (assets/frames/), swapped by js/main.js as the visitor scrolls. -->
+        <img class="frame-img" id="frameImg" src="assets/frames/ezgif-frame-010.jpg" width="640" height="360" alt="Tea being poured from a teapot into a cup — the scene advances as you scroll" decoding="async">
         <div class="frame-vignette" aria-hidden="true"></div>
         <div class="frame-color-grade" aria-hidden="true"></div>
         <div class="frame-overlay-label" id="frameOverlayLabel">
