@@ -27,6 +27,34 @@ test.describe('page load', () => {
     // 1 on desktop (fine pointer, motion allowed), 0 on the touch profile
     await expect(page.locator('.custom-cursor')).toHaveCount(isMobile ? 0 : 1);
   });
+
+  test('the copy carries no em or en dashes anywhere visible', async ({ page }) => {
+    await loadClean(page);
+    expect(await page.locator('body').innerText()).not.toMatch(/[\u2014\u2013]/);
+    expect(await page.title()).not.toMatch(/[\u2014\u2013]/);
+    expect(await page.locator('meta[name="description"]').getAttribute('content')).not.toMatch(/[\u2014\u2013]/);
+  });
+
+  test('every section reveals as it enters the viewport', async ({ page }) => {
+    await loadClean(page);
+    const total = await page.locator('.reveal').count();
+    expect(total, 'the sections carry reveal classes').toBeGreaterThan(30);
+    await page.evaluate(async () => {
+      const step = Math.round(window.innerHeight * 0.6);
+      for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+        window.scrollTo({ top: y, behavior: 'instant' });
+        await new Promise((resolve) => setTimeout(resolve, 60));
+      }
+    });
+    // A final pass for any the sweep missed: Firefox can coalesce observer
+    // entries when the page jumps in big instant steps.
+    for (const el of await page.$$('.reveal:not(.in-view)')) {
+      await el.evaluate((node) => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await page.waitForTimeout(120);
+    }
+    const missing = await page.$$eval('.reveal:not(.in-view)', (els) => els.map((el) => el.className));
+    expect(missing, 'every reveal should have fired').toEqual([]);
+  });
 });
 
 test.describe('hero & story motion', () => {
@@ -248,6 +276,20 @@ test.describe('the new sections', () => {
     await expect(page.locator('.blend-notes li')).toHaveCount(9);
   });
 
+  test('the founder quote pins while the pairings slide over it', async ({ page }) => {
+    await loadClean(page);
+    const top = await page.$eval('#philosophySection', (el) => el.getBoundingClientRect().top + window.scrollY);
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), top);
+    await page.waitForTimeout(120);
+    const pinnedTop = () => page.$eval('#philosophySection', (el) => Math.round(el.getBoundingClientRect().top));
+    expect(await pinnedTop(), 'the quote sits pinned at the top').toBeLessThanOrEqual(1);
+    await page.evaluate(() => window.scrollBy({ top: 600, behavior: 'instant' }));
+    await page.waitForTimeout(120);
+    expect(await pinnedTop(), 'the quote does not scroll away').toBeLessThanOrEqual(1);
+    const pairingsTop = await page.$eval('#pairingsSection', (el) => el.getBoundingClientRect().top);
+    expect(pairingsTop, 'pairings is on its way over the quote').toBeLessThan(600);
+  });
+
   test('pairings: nine biscuits, each opening the order form with its blend', async ({ page }) => {
     await loadClean(page);
     const buttons = page.locator('.pairing-btn');
@@ -342,6 +384,19 @@ test.describe('the new sections', () => {
     for (let i = 0; i < 6; i++) {
       expect(faq.mainEntity[i].name).toBe((await items.nth(i).locator('summary').textContent()).trim());
     }
+  });
+
+  test('clicking an empty spot drops a biscuit, clicking the biscuit breaks it', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'touch behaviour is covered by the tap test');
+    await loadClean(page);
+    await page.mouse.click(1150, 400);
+    const biscuit = page.locator('.click-biscuit');
+    await expect(biscuit).toHaveCount(1);
+    const box = await biscuit.boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.locator('.break-fragment')).toHaveCount(2);
+    await expect(page.locator('.break-crumb').first()).toBeAttached();
+    await expect(biscuit, 'the whole biscuit is gone once it broke').toHaveCount(0);
   });
 
   test('tapping an empty spot drops a biscuit, tapping the biscuit breaks it', async ({ page, isMobile }) => {
