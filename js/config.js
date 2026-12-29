@@ -2,7 +2,7 @@
    Cha Khaben — site configuration
    --------------------------------------------------------------------------
    The one file to edit when re-branding the site. Everything here is read by
-   js/main.js, js/effects.js and js/modals.js at start-up. See
+   js/main.js, js/effects.js, js/timer.js and js/modals.js at start-up. See
    docs/CUSTOMIZING.md for a step-by-step guide.
    ========================================================================== */
 window.CHA_KHABEN_CONFIG = {
@@ -39,11 +39,25 @@ window.CHA_KHABEN_CONFIG = {
     scrollPerFrame: 0.05
   },
 
-  /* Playful extras for desktop visitors with a mouse. All respect the
-     visitor's "reduced motion" system setting automatically. */
+  /* Playful extras. The custom cursor needs a mouse; the steam trail and the
+     biscuits also work on touch screens. All respect the visitor's "reduced
+     motion" system setting automatically. */
   effects: {
     cursor: true,      /* glowing cursor that follows the pointer   */
     smokeTrail: true, /* wisps of steam left behind the pointer      */
-    biscuit: true     /* click an empty spot to drop a biscuit       */
+    biscuit: true     /* tap an empty spot to drop a biscuit         */
+  },
+
+  /* Steep timer (the "Steep It Right" section): seconds per blend. The times
+     shown on the blend buttons follow these values. */
+  steep: {
+    'Masala Chai': 270,
+    'Golden Tips': 150,
+    'Midnight Oolong': 210
+  },
+
+  /* Whether the timer plays a soft chime when the tea is ready. */
+  timer: {
+    sound: true
   }
 };
