@@ -98,9 +98,9 @@
 
   /* Captions, keyed by the frame offset (0-based) where they give way to the next. */
   const CAPTIONS = [
-    { until: 30, title: 'The Pour Begins', text: 'Warm water meets leaves — the first moment of transformation.' },
+    { until: 30, title: 'The Pour Begins', text: 'Warm water meets leaves, the first moment of transformation.' },
     { until: 60, title: 'A Steady Flow', text: 'Patience pours in. The aroma starts to unfold, leaf by leaf.' },
-    { until: 100, title: 'Steam Awakens', text: 'Heat gives rise to vapor — the soul of tea begins to speak.' },
+    { until: 100, title: 'Steam Awakens', text: 'Heat gives rise to vapor. The soul of tea begins to speak.' },
     { until: 140, title: 'The Ritual Deepens', text: 'Each pour is a meditation. Time slows. The world fades.' },
     { until: 151, title: 'A Moment of Stillness', text: 'The cup rests. The steam rises. Everything is exactly as it should be.' }
   ];
