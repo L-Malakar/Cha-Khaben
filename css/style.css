@@ -8,7 +8,7 @@
      4. Hero: video, overlays, steam, headline, CTAs, scroll hint
      5. Navigation bar
      6. Content sections: collection, philosophy, footer
-     7. Scroll story (frame-sequence canvas)
+     7. Scroll story (frame-by-frame image sequence)
      8. Decorative effects: custom cursor, smoke trail, biscuit
      9. Scrollbar
     10. Responsive
@@ -1282,9 +1282,9 @@ button:focus-visible,
 
 /* 7. Scroll story --------------------------------------------------------- */
 
-/* The sequence is stored as sprite sheets (4 x 4 frames each). js/main.js
-   writes --sheet (URL) plus --col / --row (0-based cell), and the size of the
-   sticky viewport, so a single element can show any frame "cover"-fitted. */
+/* The sequence is 151 individual images (assets/frames/). js/main.js preloads
+   every frame, then swaps the `src` of the image below as the visitor
+   scrolls; object-fit keeps each frame "cover"-fitted to the viewport. */
 .frame-section {
   position: relative;
   z-index: 15;
@@ -1303,25 +1303,10 @@ button:focus-visible,
   overflow: hidden;
 }
 
-.frame-canvas {
-  --view-w: 100vw;
-  --view-h: 100vh;
-  --cols: 4;
-  --rows: 4;
-  --fw: 640;
-  --fh: 360;
-  --scale: max(calc(var(--view-w) / (var(--fw) * 1px)), calc(var(--view-h) / (var(--fh) * 1px)));
-  --cell-w: calc(var(--fw) * var(--scale) * 1px);
-  --cell-h: calc(var(--fh) * var(--scale) * 1px);
-
-  position: absolute;
-  inset: 0;
-  background-image: url("../assets/frames/pour-01.webp");
-  background-repeat: no-repeat;
-  background-size: calc(var(--cell-w) * var(--cols)) calc(var(--cell-h) * var(--rows));
-  background-position:
-    calc((var(--view-w) - var(--cell-w)) / 2 - var(--col, 0) * var(--cell-w))
-    calc((var(--view-h) - var(--cell-h)) / 2 - var(--row, 0) * var(--cell-h));
+.frame-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   transform: scale(var(--frame-zoom, 1.06));
   will-change: transform;
 }
@@ -1903,7 +1888,7 @@ body::-webkit-scrollbar-thumb:hover {
   .cta-secondary,
   .blend-icon,
   .blend-link .icon,
-  .frame-canvas,
+  .frame-img,
   .frame-text-title,
   .frame-text-subtitle,
   .frame-overlay-label {
