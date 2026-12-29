@@ -109,7 +109,7 @@ test.describe('navigation', () => {
     await page.locator('#menuToggle').click();
     await expectOpen(page, 'menuDialog');
     await expect(page.locator('#menuToggle')).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('#menuDialog .menu-link')).toHaveCount(5);
+    await expect(page.locator('#menuDialog .menu-link')).toHaveCount(8);
 
     await page.locator('#menuDialog a[href="#blendsSection"]').click();
     await expectClosed(page, 'menuDialog');
@@ -154,7 +154,7 @@ test.describe('dialogs & forms', () => {
 
   test('"Order" on a blend card pre-selects that blend', async ({ page }) => {
     await loadClean(page);
-    await clickScrolled(page.locator('button[data-blend="Midnight Oolong"]'));
+    await clickScrolled(page.locator('.blend-card button[data-blend="Midnight Oolong"]'));
     await expectOpen(page, 'orderDialog');
     await expect(page.locator('#orderBlend')).toHaveValue('Midnight Oolong');
   });
@@ -182,9 +182,39 @@ test.describe('dialogs & forms', () => {
     await expect(page.locator('#orderSummary')).toContainText('Ari Tester');
     await expect(page.locator('#orderForm')).toBeHidden();
 
+    // email mode (no form endpoint configured): the mail app is offered, never
+    // opened automatically — the page itself must not navigate away
+    const mailLink = page.locator('#orderMailLink');
+    await expect(mailLink).toBeVisible();
+    await expect(mailLink).toHaveAttribute('href', /^mailto:hello@chakhaben\.example\?subject=.*1%20%C3%97%20Masala%20Chai/);
+    await expect(page.locator('#orderCopyBtn')).toBeVisible();
+    expect(page.url(), 'no automatic mailto: navigation').toMatch(/\/$/);
+
     await page.locator('#orderAgainBtn').click();
     await expect(page.locator('#orderForm')).toBeVisible();
     await expect(page.locator('#orderName')).toHaveValue('');
+  });
+
+  test('a blocked autoplay shows a Play button that starts the film', async ({ page }) => {
+    await page.addInitScript(() => {
+      // "Safari in Low Power Mode": the browser refuses autoplay, a click is allowed
+      window.__playCalls = 0;
+      HTMLMediaElement.prototype.play = function () {
+        window.__playCalls += 1;
+        return window.__playCalls > 1 ? Promise.resolve() : Promise.reject(Object.assign(new Error('blocked'), { name: 'NotAllowedError' }));
+      };
+      document.addEventListener('DOMContentLoaded', () => {
+        const video = document.getElementById('heroVideo');
+        video.removeAttribute('autoplay');
+        video.pause();
+      });
+    });
+    await page.goto('/');
+    const button = page.locator('#videoPlay');
+    await expect(button).toBeVisible();
+    await button.click();
+    await expect(button).toBeHidden({ timeout: 4000 });
+    expect(await page.evaluate(() => window.__playCalls), 'play() must be attempted again on click').toBeGreaterThanOrEqual(2);
   });
 
   test('contact dialog opens and closes from the footer', async ({ page, isMobile }) => {
@@ -202,6 +232,128 @@ test.describe('dialogs & forms', () => {
     await clickScrolled(page.locator('footer button[data-open-dialog="privacyDialog"]'));
     await expectOpen(page, 'privacyDialog');
     await expect(page.locator('#privacyTitle')).toHaveText('Privacy Policy');
+  });
+});
+
+test.describe('the new sections', () => {
+  test('every blend card is illustrated with a still from the film', async ({ page }) => {
+    await loadClean(page);
+    const photos = page.locator('.blend-photo');
+    await expect(photos).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      await expect(photos.nth(i)).toHaveAttribute('src', /assets\/frames\/ezgif-frame-\d{3}\.jpg$/);
+      await photos.nth(i).scrollIntoViewIfNeeded(); // lazy images load as they approach the viewport
+      await expect.poll(() => photos.nth(i).evaluate((img) => img.complete && img.naturalWidth), 'still should load').toBe(640);
+    }
+    await expect(page.locator('.blend-notes li')).toHaveCount(9);
+  });
+
+  test('pairings: nine biscuits, each opening the order form with its blend', async ({ page }) => {
+    await loadClean(page);
+    const buttons = page.locator('.pairing-btn');
+    await expect(buttons).toHaveCount(9);
+    await expect(page.locator('.pairing-blend')).toHaveCount(3);
+    for (const img of await page.locator('.pairing-img').all()) {
+      await img.scrollIntoViewIfNeeded(); // lazy images load as they approach the viewport
+      await expect.poll(() => img.evaluate((el) => el.complete && el.naturalWidth), 'biscuit image should load').toBeGreaterThan(0);
+    }
+    await clickScrolled(buttons.nth(3));
+    await expectOpen(page, 'orderDialog');
+    await expect(page.locator('#orderBlend')).toHaveValue('Golden Tips');
+  });
+
+  test('the sampler banner pre-selects the sampler', async ({ page }) => {
+    await loadClean(page);
+    await clickScrolled(page.locator('#samplerBand button[data-blend]'));
+    await expectOpen(page, 'orderDialog');
+    await expect(page.locator('#orderBlend')).toHaveValue('Sampler (all three)');
+  });
+
+  test('the steep timer counts down and announces when the tea is ready', async ({ page }) => {
+    // a quick cup: serve a config with two-second steep times (no sound)
+    await page.route('**/js/config.js', async (route) => {
+      const response = await route.fetch();
+      const body = (await response.text())
+        .replace("'Masala Chai': 270", "'Masala Chai': 2")
+        .replace("'Golden Tips': 150", "'Golden Tips': 3")
+        .replace('sound: true', 'sound: false');
+      await route.fulfill({ response, body });
+    });
+    await loadClean(page);
+    await expect(page.locator('.timer-choice[data-steep="Masala Chai"] .timer-choice-time')).toHaveText('0:02');
+
+    await page.locator('#timerStart').click();
+    await expect(page.locator('#timerStart')).toHaveText('Pause');
+    await expect(page.locator('#timerStage')).toHaveClass(/is-brewing/);
+    await expect(page.locator('#timerTime')).toHaveText('0:00', { timeout: 4000 });
+    await expect(page.locator('#timerStatus')).toContainText(/ready/i);
+    await expect(page.locator('#timerStage')).toHaveClass(/is-ready/);
+    await expect(page.locator('#timerStart')).toHaveText('Start');
+
+    // another blend, then reset
+    await clickScrolled(page.locator('.timer-choice[data-steep="Golden Tips"]'));
+    await expect(page.locator('#timerTime')).toHaveText('0:03');
+    await expect(page.locator('.timer-choice[data-steep="Golden Tips"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#timerStart').click();
+    await page.locator('#timerStart').click(); // pause
+    await expect(page.locator('#timerStatus')).toContainText(/paused/i);
+    await page.locator('#timerReset').click();
+    await expect(page.locator('#timerTime')).toHaveText('0:03');
+    await expect(page.locator('#timerStatus')).toContainText(/ready/i);
+  });
+
+  test('the brewing guide hands over to the timer with the blend selected', async ({ page, isMobile }) => {
+    await loadClean(page);
+    if (isMobile) {
+      await page.locator('#menuToggle').click();
+      await expectOpen(page, 'menuDialog');
+      await page.locator('#menuDialog button', { hasText: 'Brewing guide' }).click();
+    } else {
+      await page.locator('button[data-open-dialog="brewingDialog"]').first().click();
+    }
+    await expectOpen(page, 'brewingDialog');
+    await page.locator('#brewingDialog a[data-steep="Golden Tips"]').click();
+    await expectClosed(page, 'brewingDialog');
+    await expect(page.locator('.timer-choice[data-steep="Golden Tips"]')).toHaveClass(/is-active/);
+    await expect(page.locator('#timerTime')).toHaveText('2:30');
+    await expect.poll(() => page.$eval('#timerSection', (el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.top < window.innerHeight && rect.bottom > 0;
+    }), 'timer should be scrolled into view').toBe(true);
+  });
+
+  test('questions open and close, and match the structured data', async ({ page }) => {
+    await loadClean(page);
+    const items = page.locator('.faq-item');
+    await expect(items).toHaveCount(6);
+    const first = items.first();
+    await expect(first).not.toHaveAttribute('open', '');
+    await first.locator('summary').click();
+    await expect(first).toHaveAttribute('open', '');
+    await expect(first.locator('.faq-a')).toBeVisible();
+    await first.locator('summary').click();
+    await expect(first).not.toHaveAttribute('open', '');
+
+    const faq = await page.evaluate(() => {
+      const graph = JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
+      return graph.find((node) => node['@type'] === 'FAQPage');
+    });
+    expect(faq.mainEntity).toHaveLength(6);
+    for (let i = 0; i < 6; i++) {
+      expect(faq.mainEntity[i].name).toBe((await items.nth(i).locator('summary').textContent()).trim());
+    }
+  });
+
+  test('tapping an empty spot drops a biscuit, tapping the biscuit breaks it', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'touch behaviour');
+    await loadClean(page);
+    await page.touchscreen.tap(195, 300);
+    const biscuit = page.locator('.click-biscuit');
+    await expect(biscuit).toHaveCount(1);
+    const box = await biscuit.boundingBox();
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.locator('.break-fragment')).toHaveCount(2);
+    await expect(page.locator('.click-biscuit')).toHaveCount(0);
   });
 });
 
