@@ -41,6 +41,7 @@
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/modals.css">
+  <link rel="stylesheet" href="css/sections.css">
 
   <!-- Marks the document as JS-enabled before first paint so reveal animations never hide content without JS. -->
   <script>document.documentElement.classList.replace('no-js', 'js');</script>
@@ -86,6 +87,45 @@
         "inLanguage": "en",
         "datePublished": "2026-12-29",
         "dateModified": "2026-12-29"
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://l-malakar.github.io/Cha-Khaben/#faq",
+        "name": "Cha Khaben — frequently asked questions",
+        "isPartOf": { "@id": "https://l-malakar.github.io/Cha-Khaben/#webpage" },
+        "inLanguage": "en",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I place an order?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Pick a blend and press Order (or open Order Now in the menu). Tell us your name, email and how many tins you'd like, and we'll reply to confirm delivery and payment before anything is sent. The Contact form reaches the same inbox." }
+          },
+          {
+            "@type": "Question",
+            "name": "How fresh is the tea?",
+            "acceptedAnswer": { "@type": "Answer", "text": "We keep small batches and pack to order. Every tin carries a best-before date, and if you'd like to know the exact date of the batch you'll receive, ask in the order notes." }
+          },
+          {
+            "@type": "Question",
+            "name": "How should I store it?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Keep the tin closed, in a cool, dark, dry place — never in the fridge. Tea absorbs smells, so store it away from spices and coffee, and always use a dry spoon." }
+          },
+          {
+            "@type": "Question",
+            "name": "How long should I brew it?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Each blend is different: Masala Chai 4–5 minutes in boiling water with milk, Golden Tips 2–3 minutes at 85°C without milk, Midnight Oolong 3–4 minutes at 90°C. The Brewing guide in the menu has the details, and the Steep Timer on this page counts it down for you." }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you deliver?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Tell us your address in the delivery notes and we'll confirm the options and cost before you pay." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I order in bulk, or as a gift?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes — for offices, events or gifts, write to us through the Contact form with the quantity and the date, and we'll put a proposal together." }
+          }
+        ]
       }
     ]
   }
@@ -151,6 +191,9 @@
     <symbol id="icon-cookie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/>
     </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 12h14"/><path d="M12 5v14"/>
+    </symbol>
     <symbol id="icon-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>
     </symbol>
@@ -179,6 +222,7 @@
     <div class="nav-links">
       <a class="nav-link" href="#blendsSection">Collection</a>
       <a class="nav-link" href="#frameSection">Story</a>
+      <a class="nav-link" href="#pairingsSection">Pairings</a>
       <button class="nav-link" type="button" data-open-dialog="brewingDialog" aria-haspopup="dialog">Brewing</button>
       <button class="nav-link nav-link--accent" type="button" data-open-dialog="orderDialog" aria-haspopup="dialog">Order Now</button>
       <button class="nav-toggle" id="menuToggle" type="button" aria-haspopup="dialog" aria-controls="menuDialog" aria-expanded="false">
@@ -208,6 +252,8 @@
           <div class="temp">85<span>°C</span></div>
         </div>
       </div>
+      <!-- Shown by js/main.js only when the browser refuses to autoplay the muted film. -->
+      <button class="video-play" id="videoPlay" type="button" hidden><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="#icon-play"></use></svg> Play the film</button>
     </div>
 
     <div class="scroll-hint fade-in" id="scrollHint" aria-hidden="true">
@@ -234,24 +280,55 @@
         <p class="ws-label reveal">Our Collection</p>
         <h2 class="ws-heading reveal reveal-delay-1" id="blends-heading">Blends Crafted<br>With <em>Intention</em></h2>
         <p class="ws-subtitle reveal reveal-delay-2">Each blend tells a story — of the soil it grew in, the hands that picked it, and the patience that transformed it into something extraordinary.</p>
+        <!-- Each card is illustrated with a still from the pour film (assets/frames/). -->
         <ul class="blends-grid">
           <li class="blend-card reveal reveal-delay-1">
-            <div class="blend-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-coffee"></use></svg></div>
-            <h3 class="blend-name">Masala Chai</h3>
-            <p class="blend-desc">A bold symphony of Assam black tea with cardamom, cinnamon, ginger, and clove. The chai that feels like home.</p>
-            <button class="blend-link" type="button" data-open-dialog="orderDialog" data-blend="Masala Chai" aria-haspopup="dialog" aria-label="Order Masala Chai">Order <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></button>
+            <figure class="blend-media">
+              <img class="blend-photo" src="assets/frames/ezgif-frame-085.jpg" width="640" height="360" alt="Masala chai being poured from a clay teapot into a cup" loading="lazy" decoding="async">
+            </figure>
+            <div class="blend-body">
+              <div class="blend-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-coffee"></use></svg></div>
+              <h3 class="blend-name">Masala Chai</h3>
+              <p class="blend-desc">A bold symphony of Assam black tea with cardamom, cinnamon, ginger, and clove. The chai that feels like home.</p>
+              <ul class="blend-notes" aria-label="Tasting notes">
+                <li>Spiced</li>
+                <li>Bold</li>
+                <li>Brew with milk</li>
+              </ul>
+              <button class="blend-link" type="button" data-open-dialog="orderDialog" data-blend="Masala Chai" aria-haspopup="dialog" aria-label="Order Masala Chai">Order <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></button>
+            </div>
           </li>
           <li class="blend-card reveal reveal-delay-2">
-            <div class="blend-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-leaf"></use></svg></div>
-            <h3 class="blend-name">Golden Tips</h3>
-            <p class="blend-desc">Rare silver-tip leaves from Darjeeling's highest gardens. Delicate, floral, with a honey-sweet finish that lingers.</p>
-            <button class="blend-link" type="button" data-open-dialog="orderDialog" data-blend="Golden Tips" aria-haspopup="dialog" aria-label="Order Golden Tips">Order <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></button>
+            <figure class="blend-media">
+              <img class="blend-photo" src="assets/frames/ezgif-frame-025.jpg" width="640" height="360" alt="A teapot hovering over an empty cup, ready for the first pour" loading="lazy" decoding="async">
+            </figure>
+            <div class="blend-body">
+              <div class="blend-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-leaf"></use></svg></div>
+              <h3 class="blend-name">Golden Tips</h3>
+              <p class="blend-desc">Rare silver-tip leaves from Darjeeling's highest gardens. Delicate, floral, with a honey-sweet finish that lingers.</p>
+              <ul class="blend-notes" aria-label="Tasting notes">
+                <li>Floral</li>
+                <li>Honeyed</li>
+                <li>No milk</li>
+              </ul>
+              <button class="blend-link" type="button" data-open-dialog="orderDialog" data-blend="Golden Tips" aria-haspopup="dialog" aria-label="Order Golden Tips">Order <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></button>
+            </div>
           </li>
           <li class="blend-card reveal reveal-delay-3">
-            <div class="blend-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-moon"></use></svg></div>
-            <h3 class="blend-name">Midnight Oolong</h3>
-            <p class="blend-desc">A partially oxidized wonder from the misty hills of Nilgiri. Smooth, complex, with notes of orchid and dark chocolate.</p>
-            <button class="blend-link" type="button" data-open-dialog="orderDialog" data-blend="Midnight Oolong" aria-haspopup="dialog" aria-label="Order Midnight Oolong">Order <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></button>
+            <figure class="blend-media">
+              <img class="blend-photo" src="assets/frames/ezgif-frame-160.jpg" width="640" height="360" alt="A full cup of tea resting on its saucer, steam rising" loading="lazy" decoding="async">
+            </figure>
+            <div class="blend-body">
+              <div class="blend-icon" aria-hidden="true"><svg class="icon" focusable="false"><use href="#icon-moon"></use></svg></div>
+              <h3 class="blend-name">Midnight Oolong</h3>
+              <p class="blend-desc">A partially oxidized wonder from the misty hills of Nilgiri. Smooth, complex, with notes of orchid and dark chocolate.</p>
+              <ul class="blend-notes" aria-label="Tasting notes">
+                <li>Smooth</li>
+                <li>Orchid</li>
+                <li>Dark chocolate</li>
+              </ul>
+              <button class="blend-link" type="button" data-open-dialog="orderDialog" data-blend="Midnight Oolong" aria-haspopup="dialog" aria-label="Order Midnight Oolong">Order <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></button>
+            </div>
           </li>
         </ul>
       </div>
@@ -305,6 +382,186 @@
         </div>
       </div>
     </section>
+
+    <!-- Pairings: the nine biscuits from the original artwork, three per blend.
+         Each card opens the order form with that blend already chosen. -->
+    <section class="white-section pairings-section" id="pairingsSection" aria-labelledby="pairings-heading">
+      <div class="ws-inner">
+        <p class="ws-label reveal">Pairings</p>
+        <h2 class="ws-heading reveal reveal-delay-1" id="pairings-heading">A Biscuit For<br>Every <em>Blend</em></h2>
+        <p class="ws-subtitle reveal reveal-delay-2">Nine little companions, matched blend by blend. Find your pairing, then order the tea.</p>
+        <div class="pairing-groups">
+          <div class="pairing-group reveal">
+            <h3 class="pairing-blend">With Masala Chai</h3>
+            <ul class="pairing-list">
+              <li class="pairing">
+                <button class="pairing-btn" type="button" data-open-dialog="orderDialog" data-blend="Masala Chai" aria-haspopup="dialog">
+                  <img class="pairing-img" src="assets/images/biscuits/gingerbread.webp" width="160" height="152" alt="" loading="lazy" decoding="async">
+                  <span class="pairing-name">Gingerbread</span>
+                  <span class="pairing-why">Ginger meets ginger: warm, spicy, made for each other.</span>
+                  <span class="pairing-add">Order Masala Chai <svg class="icon icon--xs" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></span>
+                </button>
+              </li>
+              <li class="pairing">
+                <button class="pairing-btn" type="button" data-open-dialog="orderDialog" data-blend="Masala Chai" aria-haspopup="dialog">
+                  <img class="pairing-img" src="assets/images/biscuits/sandwich-cookie.webp" width="172" height="141" alt="" loading="lazy" decoding="async">
+                  <span class="pairing-name">Chocolate sandwich</span>
+                  <span class="pairing-why">Cocoa mellows the spice; the milk softens the cookie.</span>
+                  <span class="pairing-add">Order Masala Chai <svg class="icon icon--xs" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></span>
+                </button>
+              </li>
+              <li class="pairing">
+                <button class="pairing-btn" type="button" data-open-dialog="orderDialog" data-blend="Masala Chai" aria-haspopup="dialog">
+                  <img class="pairing-img" src="assets/images/biscuits/cracker.webp" width="143" height="140" alt="" loading="lazy" decoding="async">
+                  <span class="pairing-name">Salted cracker</span>
+                  <span class="pairing-why">A salty crunch against a sweet, milky chai.</span>
+                  <span class="pairing-add">Order Masala Chai <svg class="icon icon--xs" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></span>
+                </button>
+              </li>
+            </ul>
+          </div>
+          <div class="pairing-group reveal reveal-delay-1">
+            <h3 class="pairing-blend">With Golden Tips</h3>
+            <ul class="pairing-list">
+              <li class="pairing">
+                <button class="pairing-btn" type="button" data-open-dialog="orderDialog" data-blend="Golden Tips" aria-haspopup="dialog">
+                  <img class="pairing-img" src="assets/images/biscuits/sugar-cookie.webp" width="160" height="167" alt="" loading="lazy" decoding="async">
+                  <span class="pairing-name">Sugar cookie</span>
+                  <span class="pairing-why">Plain and buttery, so the florals stay centre stage.</span>
+                  <span class="pairing-add">Order Golden Tips <svg class="icon icon--xs" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></span>
+                </button>
+              </li>
+              <li class="pairing">
+                <button class="pairing-btn" type="button" data-open-dialog="orderDialog" data-blend="Golden Tips" aria-haspopup="dialog">
+                  <img class="pairing-img" src="assets/images/biscuits/palmier.webp" width="160" height="127" alt="" loading="lazy" decoding="async">
+                  <span class="pairing-name">Palmier</span>
+                  <span class="pairing-why">Flaky caramel that echoes the honeyed finish.</span>
+                  <span class="pairing-add">Order Golden Tips <svg class="icon icon--xs" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></span>
+                </button>
+              </li>
+              <li class="pairing">
+                <button class="pairing-btn" type="button" data-open-dialog="orderDialog" data-blend="Golden Tips" aria-haspopup="dialog">
+                  <img class="pairing-img" src="assets/images/biscuits/tuile.webp" width="151" height="152" alt="" loading="lazy" decoding="async">
+                  <span class="pairing-name">Cinnamon tuile</span>
+                  <span class="pairing-why">A crisp wafer with a whisper of spice.</span>
+                  <span class="pairing-add">Order Golden Tips <svg class="icon icon--xs" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></span>
+                </button>
+              </li>
+            </ul>
+          </div>
+          <div class="pairing-group reveal reveal-delay-2">
+            <h3 class="pairing-blend">With Midnight Oolong</h3>
+            <ul class="pairing-list">
+              <li class="pairing">
+                <button class="pairing-btn" type="button" data-open-dialog="orderDialog" data-blend="Midnight Oolong" aria-haspopup="dialog">
+                  <img class="pairing-img" src="assets/images/biscuits/chocolate-chip.webp" width="163" height="160" alt="" loading="lazy" decoding="async">
+                  <span class="pairing-name">Chocolate chip</span>
+                  <span class="pairing-why">Chocolate on chocolate, with orchid notes between.</span>
+                  <span class="pairing-add">Order Midnight Oolong <svg class="icon icon--xs" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></span>
+                </button>
+              </li>
+              <li class="pairing">
+                <button class="pairing-btn" type="button" data-open-dialog="orderDialog" data-blend="Midnight Oolong" aria-haspopup="dialog">
+                  <img class="pairing-img" src="assets/images/biscuits/almond-tartlet.webp" width="158" height="156" alt="" loading="lazy" decoding="async">
+                  <span class="pairing-name">Almond tartlet</span>
+                  <span class="pairing-why">Roasted almonds bring out the oolong's depth.</span>
+                  <span class="pairing-add">Order Midnight Oolong <svg class="icon icon--xs" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></span>
+                </button>
+              </li>
+              <li class="pairing">
+                <button class="pairing-btn" type="button" data-open-dialog="orderDialog" data-blend="Midnight Oolong" aria-haspopup="dialog">
+                  <img class="pairing-img" src="assets/images/biscuits/jam-tart.webp" width="168" height="178" alt="" loading="lazy" decoding="async">
+                  <span class="pairing-name">Jam tart</span>
+                  <span class="pairing-why">A little fruit brightness against a dark, smooth cup.</span>
+                  <span class="pairing-add">Order Midnight Oolong <svg class="icon icon--xs" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <p class="pairings-hint reveal">P.S. Click any empty spot on this page and a biscuit drops in. Click the biscuit and it breaks.</p>
+      </div>
+    </section>
+
+    <!-- Sampler banner over the cup photograph (the hero film's poster image). -->
+    <section class="photo-band" id="samplerBand" aria-labelledby="sampler-heading">
+      <img class="photo-band-img" src="assets/images/hero-poster.jpg" width="1920" height="1072" alt="" loading="lazy" decoding="async">
+      <div class="photo-band-inner">
+        <p class="ws-label">The Sampler</p>
+        <h2 class="pb-heading" id="sampler-heading">Can't Choose?<br><em>Take All Three Home.</em></h2>
+        <p class="pb-text">Masala Chai, Golden Tips and Midnight Oolong in one box — find your favourite before you commit to a full tin.</p>
+        <div class="pb-actions">
+          <button class="cta-btn" type="button" data-open-dialog="orderDialog" data-blend="Sampler (all three)" aria-haspopup="dialog">Order the Sampler <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></button>
+          <button class="cta-secondary" type="button" data-open-dialog="brewingDialog" aria-haspopup="dialog"><svg class="icon icon--xs" aria-hidden="true" focusable="false"><use href="#icon-play"></use></svg> How to brew</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Steep timer: the cup cut-out from the original artwork, with a countdown. -->
+    <section class="white-section timer-section" id="timerSection" aria-labelledby="timer-heading">
+      <div class="ws-inner timer-grid">
+        <div class="timer-stage reveal" id="timerStage">
+          <div class="timer-steam" aria-hidden="true"><span></span><span></span><span></span></div>
+          <img class="timer-cup" src="assets/images/cup.webp" width="560" height="312" alt="A cup of tea on a saucer" loading="lazy" decoding="async">
+        </div>
+        <div class="timer-panel">
+          <p class="ws-label reveal">Steep Timer</p>
+          <h2 class="ws-heading reveal reveal-delay-1" id="timer-heading">Steep It <em>Right</em></h2>
+          <p class="ws-subtitle reveal reveal-delay-2">Pick a blend, press start, and wait for the chime — the steam tells you when it's time.</p>
+          <div class="timer-choices" role="group" aria-label="Choose a blend">
+            <button class="timer-choice is-active" type="button" data-steep="Masala Chai" aria-pressed="true"><span class="timer-choice-name">Masala Chai</span><span class="timer-choice-time">4:30</span></button>
+            <button class="timer-choice" type="button" data-steep="Golden Tips" aria-pressed="false"><span class="timer-choice-name">Golden Tips</span><span class="timer-choice-time">2:30</span></button>
+            <button class="timer-choice" type="button" data-steep="Midnight Oolong" aria-pressed="false"><span class="timer-choice-name">Midnight Oolong</span><span class="timer-choice-time">3:30</span></button>
+          </div>
+          <div class="timer-clock">
+            <svg class="timer-ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+              <circle class="timer-ring-track" cx="60" cy="60" r="52"></circle>
+              <circle class="timer-ring-value" id="timerRingValue" cx="60" cy="60" r="52"></circle>
+            </svg>
+            <div class="timer-time" id="timerTime" role="timer" aria-label="Time remaining">4:30</div>
+          </div>
+          <div class="timer-actions">
+            <button class="cta-btn" id="timerStart" type="button">Start</button>
+            <button class="cta-secondary cta-secondary--dark" id="timerReset" type="button">Reset</button>
+          </div>
+          <p class="timer-status" id="timerStatus" role="status" aria-live="polite">Ready when you are.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Questions (native <details>: works without JavaScript). -->
+    <section class="white-section faq-section" id="faqSection" aria-labelledby="faq-heading">
+      <div class="ws-inner">
+        <p class="ws-label reveal">Questions</p>
+        <h2 class="ws-heading reveal reveal-delay-1" id="faq-heading">Before You <em>Brew</em></h2>
+        <div class="faq-list">
+          <details class="faq-item reveal">
+            <summary class="faq-q">How do I place an order?<svg class="icon faq-icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></summary>
+            <div class="faq-a"><p>Pick a blend and press Order (or open <strong>Order Now</strong> in the menu). Tell us your name, email and how many tins you'd like, and we'll reply to confirm delivery and payment before anything is sent. The Contact form reaches the same inbox.</p></div>
+          </details>
+          <details class="faq-item reveal">
+            <summary class="faq-q">How fresh is the tea?<svg class="icon faq-icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></summary>
+            <div class="faq-a"><p>We keep small batches and pack to order. Every tin carries a best-before date, and if you'd like to know the exact date of the batch you'll receive, ask in the order notes.</p></div>
+          </details>
+          <details class="faq-item reveal">
+            <summary class="faq-q">How should I store it?<svg class="icon faq-icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></summary>
+            <div class="faq-a"><p>Keep the tin closed, in a cool, dark, dry place — never in the fridge. Tea absorbs smells, so store it away from spices and coffee, and always use a dry spoon.</p></div>
+          </details>
+          <details class="faq-item reveal">
+            <summary class="faq-q">How long should I brew it?<svg class="icon faq-icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></summary>
+            <div class="faq-a"><p>Each blend is different: Masala Chai 4–5 minutes in boiling water with milk, Golden Tips 2–3 minutes at 85°C without milk, Midnight Oolong 3–4 minutes at 90°C. The <strong>Brewing</strong> guide in the menu has the details, and the Steep Timer on this page counts it down for you.</p></div>
+          </details>
+          <details class="faq-item reveal">
+            <summary class="faq-q">Do you deliver?<svg class="icon faq-icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></summary>
+            <div class="faq-a"><p>Tell us your address in the delivery notes and we'll confirm the options and cost before you pay.</p></div>
+          </details>
+          <details class="faq-item reveal">
+            <summary class="faq-q">Can I order in bulk, or as a gift?<svg class="icon faq-icon" aria-hidden="true" focusable="false"><use href="#icon-plus"></use></svg></summary>
+            <div class="faq-a"><p>Yes — for offices, events or gifts, write to us through the Contact form with the quantity and the date, and we'll put a proposal together.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -340,6 +597,7 @@
               <span class="brew-pill"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="#icon-clock"></use></svg> 4–5 min</span>
             </div>
             <p class="brew-tip">Simmer with milk, whole spices, and a little sweetener for the boldest flavour. Never steep in lukewarm water.</p>
+            <a class="brew-link" href="#timerSection" data-steep="Masala Chai">Start a 4:30 timer <svg class="icon icon--xs" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></a>
           </div>
         </li>
         <li class="brew-item">
@@ -351,6 +609,7 @@
               <span class="brew-pill"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="#icon-clock"></use></svg> 2–3 min</span>
             </div>
             <p class="brew-tip">These delicate silver tips scorch easily — let boiled water rest for a minute before pouring, and never add milk.</p>
+            <a class="brew-link" href="#timerSection" data-steep="Golden Tips">Start a 2:30 timer <svg class="icon icon--xs" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></a>
           </div>
         </li>
         <li class="brew-item">
@@ -362,6 +621,7 @@
               <span class="brew-pill"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="#icon-clock"></use></svg> 3–4 min</span>
             </div>
             <p class="brew-tip">Good for up to 2 re-steeps — add 30 extra seconds each round to draw out the deeper chocolate notes.</p>
+            <a class="brew-link" href="#timerSection" data-steep="Midnight Oolong">Start a 3:30 timer <svg class="icon icon--xs" aria-hidden="true" focusable="false"><use href="#icon-arrow-right"></use></svg></a>
           </div>
         </li>
       </ul>
@@ -416,7 +676,13 @@
         <img class="form-success-cup" src="assets/images/cup.webp" width="140" height="78" alt="" loading="lazy" decoding="async">
         <h3 id="orderSuccessTitle" tabindex="-1">Order noted!</h3>
         <p id="orderSummary"></p>
-        <button class="form-submit" type="button" id="orderAgainBtn">Place another order</button>
+        <div class="form-actions">
+          <!-- Shown in email mode: a deliberate click, never an automatic mailto: navigation (that
+               opens a system prompt in Firefox and blocks the page until it is dismissed). -->
+          <a class="form-submit" id="orderMailLink" hidden>Open in your email app</a>
+          <button class="form-secondary" id="orderCopyBtn" type="button" hidden>Copy the details</button>
+        </div>
+        <button class="form-secondary" type="button" id="orderAgainBtn">Place another order</button>
       </div>
     </div>
   </dialog>
@@ -451,7 +717,11 @@
         <img class="form-success-cup" src="assets/images/cup.webp" width="140" height="78" alt="" loading="lazy" decoding="async">
         <h3 id="contactSuccessTitle" tabindex="-1">Message sent!</h3>
         <p id="contactSummary"></p>
-        <button class="form-submit" type="button" id="contactAgainBtn">Send another message</button>
+        <div class="form-actions">
+          <a class="form-submit" id="contactMailLink" hidden>Open in your email app</a>
+          <button class="form-secondary" id="contactCopyBtn" type="button" hidden>Copy the message</button>
+        </div>
+        <button class="form-secondary" type="button" id="contactAgainBtn">Send another message</button>
       </div>
     </div>
   </dialog>
@@ -495,6 +765,9 @@
       <nav class="menu-list" aria-label="Site sections">
         <a class="menu-link" href="#blendsSection">Collection</a>
         <a class="menu-link" href="#frameSection">Story</a>
+        <a class="menu-link" href="#pairingsSection">Pairings</a>
+        <a class="menu-link" href="#timerSection">Steep timer</a>
+        <a class="menu-link" href="#faqSection">Questions</a>
         <button class="menu-link" type="button" data-open-dialog="brewingDialog">Brewing guide</button>
         <button class="menu-link" type="button" data-open-dialog="contactDialog">Contact</button>
         <button class="menu-link menu-link--accent" type="button" data-open-dialog="orderDialog">Order Now</button>
@@ -505,6 +778,7 @@
   <script src="js/config.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/effects.js" defer></script>
+  <script src="js/timer.js" defer></script>
   <script src="js/modals.js" defer></script>
 </body>
 
