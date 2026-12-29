@@ -37,6 +37,10 @@ jobs:
       - name: Lint HTML, CSS and JavaScript
         run: npm run lint
 
+      # Playwright must know the runner's Ubuntu release to install browser
+      # dependencies (ubuntu-latest is 26.04 at the time of writing). If this step
+      # ever fails with "does not support ubuntuXX.YY", bump playwright and
+      # @playwright/test in package.json — Dependabot proposes that weekly.
       - name: Install browser for tests
         run: npx playwright install --with-deps chromium
 
