@@ -240,14 +240,14 @@
       `Quantity: ${data.quantity} tin(s)`,
       `Name: ${data.name}`,
       `Email: ${data.email}`,
-      `Notes: ${data.notes || '—'}`
+      `Notes: ${data.notes || '(none)'}`
     ];
   }
 
   function plainTextFor(kind, data) {
     if (kind === 'order') {
       return ['Order for Cha Khaben:', `Blend: ${data.blend}`, `Quantity: ${data.quantity} tin(s)`,
-        `Name: ${data.name}`, `Email: ${data.email}`, `Notes: ${data.notes || '—'}`].join('\n');
+        `Name: ${data.name}`, `Email: ${data.email}`, `Notes: ${data.notes || '(none)'}`].join('\n');
     }
     return [`Name: ${data.name}`, `Email: ${data.email}`, '', data.message].join('\n');
   }
@@ -304,7 +304,9 @@
     if (!success) return;
 
     const what = kind === 'order' ? `${data.quantity} × ${data.blend}` : 'your message';
-    const line = `Thanks ${data.name} — ${what} from ${data.email}.`;
+    const line = kind === 'order'
+      ? `Thanks ${data.name}! Your order of ${what} is noted for ${data.email}.`
+      : `Thanks ${data.name}! Your message is noted for ${data.email}.`;
     const emailMode = result.ok && result.mode === 'email';
 
     if (result.ok && result.mode === 'endpoint') {
@@ -313,12 +315,12 @@
     } else if (emailMode) {
       if (title) title.textContent = kind === 'order' ? 'Your order is ready to send' : 'Your message is ready to send';
       if (summary) {
-        summary.textContent = `${line} Press the button below to open it in your email app — press send there, and we'll take it from here.` +
+        summary.textContent = `${line} Press the button below to open it in your email app, press send there, and we'll take it from here.` +
           ` If that doesn't work, write to ${FORMS[kind].email}.`;
       }
     } else if (result.ok) {
       if (title) title.textContent = kind === 'order' ? 'Order noted! (demo)' : 'Message noted! (demo)';
-      if (summary) summary.textContent = `${line} This form is not connected yet, so nothing was sent — connect it in js/config.js to receive real ${kind === 'order' ? 'orders.' : 'messages.'}`;
+      if (summary) summary.textContent = `${line} This form is not connected yet, so nothing was sent. Connect it in js/config.js to receive real ${kind === 'order' ? 'orders.' : 'messages.'}`;
     } else {
       if (title) title.textContent = 'Something went wrong';
       if (summary) summary.textContent = result.error;
@@ -404,7 +406,7 @@
         navigator.clipboard.writeText(copyText).then(function () {
           copyButton.textContent = 'Copied!';
         }).catch(function () {
-          copyButton.textContent = 'Copying failed — please select the text above';
+          copyButton.textContent = 'Copying failed, please select the text above';
         }).finally(function () {
           window.setTimeout(function () { copyButton.textContent = label; }, 2500);
         });
