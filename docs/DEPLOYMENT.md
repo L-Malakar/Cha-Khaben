@@ -16,7 +16,7 @@ Unzip `source_vX.Y.Z.zip` into an empty folder. The archive contains the files
 at its root (including dotfiles such as `.gitignore` and `.github/` — enable
 "show hidden files" in your file manager). Then either:
 
-**With Git on the command line** (one step for the ~230 files in the package — the 151 story frames alone exceed the web uploader's 100-file limit):
+**With Git on the command line** (one step for the ~240 files in the package — the 151 story frames alone exceed the web uploader's 100-file limit):
 
 ```bash
 git init
