@@ -31,6 +31,22 @@ project.
 - Deprecated `clip`, non-standard `image-rendering` values, a duplicate
   `.scroll-hint` rule and the console warning from `<link rel="preload" as="video">`.
 - Misspelled asset names (`Creack.MP3`, `biscuate.png`) and a junk `frame/temp` file.
+- **Forms froze the page in Firefox.** The email fallback navigated to a `mailto:`
+  address on submit; Firefox answers that with a system prompt and ignores every click
+  on the page until it is dismissed, so "Place another order" looked dead. The success
+  screen now offers an "Open in your email app" button and a "Copy the details" button
+  instead — a deliberate click, never an automatic jump.
+- **The hero film could stay frozen.** Browsers that refuse autoplay (iOS in Low Power
+  Mode, Safari with auto-play switched off) showed the poster for good. A "Play the
+  film" button now appears when `play()` is refused, and the film starts on the click.
+- **Links to sections below the story fought the story.** The story's "hand over to
+  the next section at the end" fired whenever the browser merely scrolled through the
+  story on the way to a lower section (an anchor link, the menu sheet), yanking the page
+  back up. It now only fires when the visitor scrolled there by hand and the story is
+  still on screen.
+- The steam trail and the biscuit easter egg did nothing on phones and tablets: they
+  only ran for fine pointers. They now work with a finger (the glowing cursor still
+  needs a mouse).
 
 ### Added
 
@@ -39,25 +55,44 @@ project.
   the `<dialog>` API.
 - Forms: inline validation with `aria-invalid`, per-field messages, a bot
   honeypot, and three delivery modes — form-service endpoint (Formspree-style),
-  email fallback (`mailto:`), or demo mode — configured in `js/config.js`.
-- Mobile menu sheet with Collection, Story, Brewing, Contact and Order.
+  email fallback (an "Open in your email app" button plus "Copy the details"), or
+  demo mode — configured in `js/config.js`.
+- Collection cards are illustrated with stills from the pour film and carry
+  tasting-note chips.
+- **Pairings section**: the nine biscuits from the original artwork, cut into
+  individual transparent images (`assets/images/biscuits/`), matched three per blend;
+  every card opens the order form with that blend pre-selected.
+- **Sampler banner** over the cup photograph with a gentle scroll-linked parallax
+  drift; "Order the Sampler" pre-selects the Sampler option.
+- **Steep timer** (`js/timer.js`): choose a blend, a countdown ring drains, steam
+  rises from the cup cut-out while it brews, a soft Web-Audio chime announces the tea.
+  Times per blend live in `js/config.js` (`steep`); the brewing guide links straight
+  into it. The countdown is anchored to a timestamp, so it stays right in a
+  background tab.
+- **Questions section** built on native `<details>` (works without JavaScript), with
+  matching `FAQPage` structured data.
+- Mobile menu sheet with Collection, Story, Pairings, Steep timer, Questions, Brewing
+  guide, Contact and Order; a Pairings link in the desktop navigation.
+- A "Play the film" fallback button for the hero video (`#videoPlay`).
 - `404.html`, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, `.nojekyll`.
 - A brand icon set generated from one SVG: favicon (ICO + SVG), Apple touch icon,
   192/512 PNG and a maskable PWA icon.
 - Self-hosted variable fonts (Playfair Display, Inter; latin + latin-ext) with
   their OFL licences, replacing the Google Fonts request.
 - Inline SVG icon sprite (Lucide, ISC), replacing the Font Awesome CDN.
-- Reduced-motion handling for the decorative effects (no cursor or biscuit
-  effects, instant reveals, plain fades instead of blur and scale). The hero film
-  and the scroll story are content and play for everyone.
+- Reduced-motion handling for the decorative effects (no cursor, steam or biscuit
+  effects, no parallax or steam animations in the new sections, instant reveals, plain
+  fades instead of blur and scale). The hero film and the scroll story are content and
+  play for everyone.
 - SEO & sharing: `og:url`, `og:site_name`, absolute `og:image` with width/height/alt,
   `twitter:image:alt`, JSON-LD (`Organization`, `WebSite`, `WebPage`), a designed
   1200 × 630 share image.
 - Skip-link improvements, visually-hidden headings for the story and philosophy
   sections, a native `<progress>` for the story, 44 px minimum touch targets,
   higher-contrast small text, `autocomplete` attributes on form fields.
-- Developer tooling: ESLint, Stylelint, html-validate, Playwright (40 checks over
-  desktop and mobile profiles), `package-lock.json`, Node version pin, EditorConfig,
+- Developer tooling: ESLint, Stylelint, html-validate, Playwright (62 checks over
+  desktop and mobile profiles, also run in Firefox), `package-lock.json`, Node version
+  pin, EditorConfig,
   `.gitattributes`, Dependabot, issue/PR templates and a CI workflow.
 - Documentation: sales README, `CHANGELOG`, `LICENSE` (proprietary), `CONTRIBUTING`,
   `CODE_OF_CONDUCT`, `SECURITY`, `SUPPORT`, `THIRD_PARTY_NOTICES`,
@@ -72,8 +107,12 @@ project.
   loss; biscuit sheet 313 KB → 54 KB; the unused `cup.png` is now the success-state
   and share-image cup (WebP).
 - The hero video autoplays (muted) as before and pauses only when it is off-screen or the tab is hidden.
-- CSS restructured into documented sections with design tokens; JavaScript rewritten
-  as four focused scripts (`config`, `main`, `effects`, `modals`) using `const`/`let`.
+- CSS restructured into documented sections with design tokens (`css/style.css`,
+  `css/modals.css`, `css/sections.css`); JavaScript rewritten as five focused scripts
+  (`config`, `main`, `effects`, `timer`, `modals`) using `const`/`let`.
+- The story's scroll length is pure CSS (`.frame-spacer`), and section positions are
+  measured only when the page geometry changes, so neither scrolling nor resizing
+  forces a layout.
 - Navigation links are real anchors (work without JavaScript); CTAs are links too.
 - All assets live under `assets/`; line endings normalised to LF.
 - Footer: current year set automatically, "Back to top" link added.
