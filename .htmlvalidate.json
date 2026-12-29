@@ -1,5 +1,7 @@
 {
-  "extends": ["html-validate:recommended"],
+  "extends": [
+    "html-validate:recommended"
+  ],
   "rules": {
     "void-style": "off",
     "no-self-closing": "off",
@@ -8,6 +10,14 @@
     "require-sri": "off",
     "require-meta": "off",
     "attribute-boolean-style": "error",
-    "text-enable-utf-8": "off"
+    "text-enable-utf-8": "off",
+    "no-autoplay": [
+      "error",
+      {
+        "include": [
+          "audio"
+        ]
+      }
+    ]
   }
 }
