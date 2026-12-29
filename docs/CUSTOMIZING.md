@@ -118,35 +118,39 @@ Use `og:image` with the absolute URL of the hosted file.
 ## 5. The scroll story
 
 The story section plays a short film frame by frame as the visitor scrolls.
-The frames are stored as **sprite sheets** — 4 × 4 grids of 640 × 360 frames —
-in `assets/frames/pour-01.webp … pour-10.webp` (151 frames for the pour).
+Every frame is its own image in **`assets/frames/`** — `ezgif-frame-010.jpg` up
+to `ezgif-frame-160.jpg` (151 frames for the pour). They are all preloaded right
+after the page has loaded, so the animation is complete while scrolling.
 
 To use your own clip:
 
 1. Make a 16:9 video (5–10 s, 1280 × 720 is plenty; it is displayed at 640 × 360).
-2. Cut it into sheets with [ffmpeg](https://ffmpeg.org) (free):
+2. Cut it into frames with [ffmpeg](https://ffmpeg.org) (free). Empty the
+   `assets/frames/` folder first, then:
 
    ```bash
-   ffmpeg -i my-clip.mp4 -vf "fps=18,scale=640:360:force_original_aspect_ratio=increase,crop=640:360,tile=4x4" \
-     -c:v libwebp -quality 80 -an assets/frames/pour-%02d.webp
+   ffmpeg -i my-clip.mp4 -vf "fps=18,scale=640:360:force_original_aspect_ratio=increase,crop=640:360" \
+     -q:v 4 -an -start_number 10 assets/frames/ezgif-frame-%03d.jpg
    ```
 
-   That takes 18 frames per second and packs 16 per sheet.
-3. Count the frames: `frames = round(duration × 18)` — for an 8 s clip that is 144.
-4. Open **`js/config.js`** and set:
+   That takes 18 frames per second and numbers them from `010`, the same
+   naming the site expects. An 8 s clip gives 145 frames.
+3. Open **`js/config.js`** and set `count` to the number of frames you got
+   (`round(duration × 18)`):
 
    ```js
-   frames: { path: 'assets/frames/pour-', ext: 'webp', count: 144, cols: 4, rows: 4, scrollPerFrame: 0.05 }
+   frames: { path: 'assets/frames/ezgif-frame-', ext: 'jpg', start: 10, count: 145, scrollPerFrame: 0.05 }
    ```
 
    `scrollPerFrame` is how much scrolling (in viewport heights) advances one
-   frame; smaller = faster pacing. Delete any old sheets you no longer need.
-5. Write your captions in `js/main.js` → `CAPTIONS`: each entry's `until` is the
-   frame number where the caption gives way to the next one. For 144 frames, five
-   equal captions would be `until: 29, 58, 86, 115, 144`.
+   frame; smaller = faster pacing. Use any file prefix you like — update
+   `path`, `ext` and `start` to match.
+4. Write your captions in `js/main.js` → `CAPTIONS`: each entry's `until` is the
+   frame number where the caption gives way to the next one. For 145 frames, five
+   equal captions would be `until: 29, 58, 87, 116, 145`.
 
-The first frame in `pour-01.webp` also appears before JavaScript runs and on the
-very first paint, so make it a good still.
+`ezgif-frame-010.jpg` also appears before JavaScript runs and on the very first
+paint, so make sure the clip starts on a good still.
 
 ## 6. Forms: receiving orders & messages
 
