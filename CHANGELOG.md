@@ -47,8 +47,9 @@ project.
 - Self-hosted variable fonts (Playfair Display, Inter; latin + latin-ext) with
   their OFL licences, replacing the Google Fonts request.
 - Inline SVG icon sprite (Lucide, ISC), replacing the Font Awesome CDN.
-- Reduced-motion handling everywhere (no film, no cursor effects, instant reveals,
-  story steps instead of scrubbing) and `Save-Data` handling for the story sheets.
+- Reduced-motion handling for the decorative effects (no cursor or biscuit
+  effects, instant reveals, plain fades instead of blur and scale). The hero film
+  and the scroll story are content and play for everyone.
 - SEO & sharing: `og:url`, `og:site_name`, absolute `og:image` with width/height/alt,
   `twitter:image:alt`, JSON-LD (`Organization`, `WebSite`, `WebPage`), a designed
   1200 × 630 share image.
@@ -64,12 +65,13 @@ project.
 
 ### Changed
 
-- The 151 loose story frames are packed into 10 sprite sheets (4 × 4 frames each,
-  WebP): 151 requests became 10, and they load only when the section approaches.
+- The 151 story frames keep their original files, now under `assets/frames/`, and
+  every frame is preloaded right after the page has loaded (ten at a time) so the
+  sequence is complete while scrolling. The `<img>` swaps `src` as before.
 - Hero poster re-encoded from 1.46 MB (2752 px) to 54 KB (1920 px) with no visible
   loss; biscuit sheet 313 KB → 54 KB; the unused `cup.png` is now the success-state
   and share-image cup (WebP).
-- The hero video is requested only when the page is idle (poster until then).
+- The hero video autoplays (muted) as before and pauses only when it is off-screen or the tab is hidden.
 - CSS restructured into documented sections with design tokens; JavaScript rewritten
   as four focused scripts (`config`, `main`, `effects`, `modals`) using `const`/`let`.
 - Navigation links are real anchors (work without JavaScript); CTAs are links too.
